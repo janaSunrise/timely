@@ -24,6 +24,8 @@ type Stroke = {
   follow: (instant: number) => Range;
   /** Free time if the pointer lifts without having moved. */
   clicked: Range[];
+  /** The block a click takes away, if there was one under the pointer. */
+  removed: Range | null;
   hasMoved: boolean;
 };
 
@@ -31,8 +33,13 @@ type PaintingOptions = {
   day: Range;
   free: Range[];
   onPaint: (free: Range[]) => void;
-  /** Reports the time under the pointer or keyboard, or null when it leaves. */
-  onPoint: (instant: number | null) => void;
+  /** Reports a block that was clicked away, so it can be offered back. */
+  onRemove: (block: Range) => void;
+  /**
+   * Reports the time under the pointer or keyboard, or null when it leaves, and
+   * whether that time is being marked.
+   */
+  onPoint: (instant: number | null, isMarking: boolean) => void;
 };
 
 /**
@@ -40,7 +47,13 @@ type PaintingOptions = {
  * block moves it and dragging a grip resizes it. A click adds an hour or
  * removes the block under it.
  */
-export function usePainting({ day, free, onPaint, onPoint }: PaintingOptions) {
+export function usePainting({
+  day,
+  free,
+  onPaint,
+  onRemove,
+  onPoint,
+}: PaintingOptions) {
   const [stroke, setStroke] = useState<Stroke | null>(null);
   const [cursor, setCursor] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -57,7 +70,7 @@ export function usePainting({ day, free, onPaint, onPoint }: PaintingOptions) {
 
   function endStroke() {
     setStroke(null);
-    onPoint(null);
+    onPoint(null, false);
   }
 
   function handlePointerDown(event: PointerEvent<HTMLElement>) {
@@ -69,14 +82,14 @@ export function usePainting({ day, free, onPaint, onPoint }: PaintingOptions) {
     setCursor(index);
     setStroke(next);
     setHovered(null);
-    onPoint(next.range.start);
+    onPoint(next.range.start, true);
   }
 
   function handlePointerMove(event: PointerEvent<HTMLElement>) {
     const instant = instantOfSlot(slotUnder(event));
     if (!stroke) {
       setHovered(instant);
-      onPoint(instant);
+      onPoint(instant, false);
       return;
     }
     const range = stroke.follow(instant);
@@ -87,7 +100,7 @@ export function usePainting({ day, free, onPaint, onPoint }: PaintingOptions) {
       range.end === stroke.range.end;
     if (isSame) return;
     setStroke({ ...stroke, range, hasMoved });
-    onPoint(range.start);
+    onPoint(range.start, true);
   }
 
   function handlePointerUp() {
@@ -95,12 +108,13 @@ export function usePainting({ day, free, onPaint, onPoint }: PaintingOptions) {
     onPaint(
       stroke.hasMoved ? addRange(stroke.others, stroke.range) : stroke.clicked,
     );
+    if (!stroke.hasMoved && stroke.removed) onRemove(stroke.removed);
     endStroke();
   }
 
   function handlePointerLeave() {
     setHovered(null);
-    if (!stroke) onPoint(null);
+    if (!stroke) onPoint(null, false);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -111,7 +125,7 @@ export function usePainting({ day, free, onPaint, onPoint }: PaintingOptions) {
     event.preventDefault();
     const range = slotRange(instantOfSlot(next));
     setCursor(next);
-    onPoint(range.start);
+    onPoint(range.start, false);
 
     if (isToggle) {
       const isFree = rangeAt(free, range.start);
@@ -136,7 +150,7 @@ export function usePainting({ day, free, onPaint, onPoint }: PaintingOptions) {
       onPointerCancel: endStroke,
       onPointerLeave: handlePointerLeave,
       onKeyDown: handleKeyDown,
-      onBlur: () => onPoint(null),
+      onBlur: () => onPoint(null, false),
     },
   };
 }
@@ -155,6 +169,7 @@ function beginStroke(
       range: slotRange(origin),
       follow: (instant) => slotsBetween(origin, instant),
       clicked: addRange(free, hourFrom(origin, day)),
+      removed: null,
       hasMoved: false,
     };
   }
@@ -173,6 +188,7 @@ function beginStroke(
     range: block,
     follow,
     clicked: others,
+    removed: block,
     hasMoved: false,
   };
 }

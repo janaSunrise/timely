@@ -10,12 +10,18 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { Person } from "@/lib/plan";
 import { formatTime, formatWeekday } from "@/lib/time";
+import { cn } from "@/lib/utils";
+
+import { edgeColor } from "./inks";
 
 type PersonItemProps = {
   person: Person;
   color: string;
   /** The moment to show on this person's clock. */
   instant: number;
+  isFree: boolean;
+  /** The zone the week is in. Days are only named where they differ from it. */
+  homeZone: string;
   isActive: boolean;
   onSelect: () => void;
   onMarkWorkdays: () => void;
@@ -25,11 +31,13 @@ type PersonItemProps = {
   onRemove?: () => void;
 };
 
-/** Someone in the plan. Picking them picks up their ink. */
+/** Someone in the plan, with their clock. Picking them picks up their ink. */
 export function PersonItem({
   person,
   color,
   instant,
+  isFree,
+  homeZone,
   isActive,
   onSelect,
   onMarkWorkdays,
@@ -37,36 +45,35 @@ export function PersonItem({
   onEdit,
   onRemove,
 }: PersonItemProps) {
-  const time = formatTime(instant, person.zone);
   const weekday = formatWeekday(instant, person.zone);
+  const isOtherDay = weekday !== formatWeekday(instant, homeZone);
 
   return (
     <li
       data-active={isActive}
-      className="flex shrink-0 items-center rounded-lg pr-1 transition-colors wide:pr-2 hover:bg-accent data-[active=true]:bg-card"
+      className="group/person flex shrink-0 items-center rounded-lg pr-1 transition-colors hover:bg-accent data-[active=true]:bg-card"
     >
       <button
         type="button"
         aria-pressed={isActive}
         onClick={onSelect}
-        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg py-1.5 pl-2.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring wide:gap-3 wide:pl-3"
+        className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-lg py-2 pl-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring wide:grid-cols-[auto_minmax(0,1fr)_auto]"
       >
-        <span
-          className="grain size-6 shrink-0 rounded-sm wide:size-8 wide:rounded-md"
-          style={{ backgroundColor: color }}
-        />
-        <span className="min-w-0 flex-1">
-          <span className="block max-w-32 truncate font-semibold wide:max-w-none">{person.name}</span>
-          <span className="hidden truncate text-sm text-muted-foreground wide:block">
-            {person.city}
-          </span>
-          <span className="block text-sm whitespace-nowrap text-muted-foreground tabular-nums wide:hidden">
-            {time} {weekday}
-          </span>
+        <InkDrop color={color} isFilled={isFree} />
+        <span className="max-w-32 truncate font-medium wide:max-w-none">
+          {person.name}
         </span>
-        <span className="hidden text-right wide:block">
-          <span className="block font-medium">{time}</span>
-          <span className="block text-sm text-muted-foreground">{weekday}</span>
+        <span className="col-start-2 text-sm whitespace-nowrap tabular-nums wide:col-start-3 wide:row-start-1 wide:text-right wide:text-base">
+          {isOtherDay && (
+            <span className="text-muted-foreground">{weekday} </span>
+          )}
+          {formatTime(instant, person.zone)}
+        </span>
+        <span className="hidden truncate text-sm text-muted-foreground wide:col-start-2 wide:block">
+          {person.city}
+        </span>
+        <span className="hidden text-right text-sm text-muted-foreground wide:block">
+          {isFree ? "Free" : "Busy"}
         </span>
       </button>
       <DropdownMenu>
@@ -74,8 +81,8 @@ export function PersonItem({
           render={
             <Button
               variant="ghost"
-              size="icon"
-              className="wide:ml-1"
+              size="icon-lg"
+              className="text-muted-foreground"
               aria-label={`Options for ${person.name}`}
             />
           }
@@ -99,5 +106,19 @@ export function PersonItem({
         </DropdownMenuContent>
       </DropdownMenu>
     </li>
+  );
+}
+
+/** Someone's ink: a full drop while they're free, an empty one while they're not. */
+function InkDrop({ color, isFilled }: { color: string; isFilled: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "size-4 rounded-full border-[1.5px] transition-colors",
+        !isFilled && "bg-transparent!",
+      )}
+      style={{ backgroundColor: color, borderColor: edgeColor(color) }}
+    />
   );
 }

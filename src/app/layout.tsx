@@ -26,7 +26,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full">
         <ThemeProvider>
           {children}
-          <Toaster position="top-center" />
+          {/* On phones it floats above the panel holding the main button. */}
+          <Toaster position="bottom-center" mobileOffset={{ bottom: 200 }} />
         </ThemeProvider>
       </body>
     </html>

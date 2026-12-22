@@ -1,26 +1,34 @@
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import type { Plan } from "@/lib/plan";
+import type { Person, Plan } from "@/lib/plan";
 import { planMeeting, setDuration } from "@/lib/plan-actions";
 import { describeFit, findAbsent } from "@/lib/schedule";
-import { formatSpan } from "@/lib/time";
+import { formatDate, formatHours, formatSpan } from "@/lib/time";
+import { cn } from "@/lib/utils";
 
 import { DurationStepper } from "./duration-stepper";
-import { PlannedMeetings } from "./planned-meetings";
 import type { PlanView } from "./use-plan-view";
 
-type MeetingPanelProps = { plan: Plan; view: PlanView; now: number };
+type MeetingPanelProps = {
+  plan: Plan;
+  /** The person whose clock the week is showing. */
+  active: Person;
+  view: PlanView;
+  now: number;
+};
 
 /**
  * Where the meeting card is resting, who that suits, and the button to plan it.
- * Small screens put the button beside the time, and keep a fixed height so the
- * week doesn't resize while the card is dragged.
+ * On small screens the button sits beside the time, and the text keeps a fixed
+ * height so the week doesn't resize while the card is dragged.
  */
-export function MeetingPanel({ plan, view, now }: MeetingPanelProps) {
-  const { people, meetings, duration } = plan;
+export function MeetingPanel({ plan, active, view, now }: MeetingPanelProps) {
+  const { people, duration } = plan;
   const { meeting, zone, firstOpenStart } = view;
   const suitsEveryone = findAbsent(people, meeting).length === 0;
+  const isOtherClock = active.zone !== zone;
+  const canSuggest = !suitsEveryone && firstOpenStart !== undefined;
 
   function handlePlan() {
     planMeeting(plan, meeting);
@@ -30,31 +38,34 @@ export function MeetingPanel({ plan, view, now }: MeetingPanelProps) {
   return (
     <section
       aria-label="Chosen time"
-      className="flex shrink-0 flex-wrap items-center gap-2 lg:gap-y-4 wide:self-start"
+      className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl wide:max-lg:gap-2 bg-card p-3 wide:grid-cols-2 wide:self-end lg:gap-y-4 lg:p-4"
     >
-      <div className="min-h-15 grow basis-[calc(100%-9rem)] text-sm wide:min-h-0 wide:basis-full">
-        <p className="font-semibold wide:text-base">{formatSpan(meeting, zone)}</p>
-        <p className="line-clamp-2 text-muted-foreground">
-          {describeFit(people, meeting, now)}
+      <div className="min-h-21 pl-1 text-sm text-muted-foreground wide:col-span-2 wide:min-h-0">
+        <p className="wide:max-lg:hidden">
+          {formatDate(meeting.start, zone)}
+          {isOtherClock && `, in ${people[0].city}`}
         </p>
+        <p className="text-lg/snug font-medium tracking-tight whitespace-nowrap text-foreground tabular-nums wide:text-2xl/snug">
+          {formatHours(meeting, zone)}
+        </p>
+        <p className="line-clamp-2">{describeFit(people, meeting, now)}</p>
       </div>
-      <div className="order-1 flex items-center gap-2 wide:order-none wide:basis-full">
+      <div className="order-1 wide:order-none wide:col-span-2">
         <DurationStepper value={duration} onChange={setDuration} />
-        <PlannedMeetings meetings={meetings} zone={zone} />
       </div>
       <Button
         size="lg"
-        className="px-5"
+        className={cn("h-10 px-5", !canSuggest && "wide:col-span-2")}
         disabled={meeting.start < now}
         onClick={handlePlan}
       >
         Plan meeting
       </Button>
-      {!suitsEveryone && firstOpenStart !== undefined && (
+      {canSuggest && (
         <Button
           variant="secondary"
           size="lg"
-          className="order-1 px-3 wide:order-none wide:px-4"
+          className="order-1 h-10 px-4 wide:order-none"
           onClick={() => view.moveTo(firstOpenStart)}
         >
           Find a time

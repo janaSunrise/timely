@@ -18,23 +18,25 @@ export function DurationStepper({ value, onChange }: DurationStepperProps) {
     <div
       role="group"
       aria-label="Meeting length"
-      className="flex items-center rounded-full bg-muted p-1"
+      className="flex items-center justify-between rounded-lg bg-muted p-1"
     >
       <Button
         variant="ghost"
         size="icon-lg"
+        className="rounded-md"
         aria-label="Shorter meeting"
         disabled={shorter === undefined}
         onClick={() => onChange(shorter)}
       >
         <MinusIcon />
       </Button>
-      <span aria-live="polite" className="w-18 text-center text-sm font-medium">
+      <span aria-live="polite" className="w-18 text-center text-sm font-medium tabular-nums">
         {DURATIONS[index]?.label}
       </span>
       <Button
         variant="ghost"
         size="icon-lg"
+        className="rounded-md"
         aria-label="Longer meeting"
         disabled={longer === undefined}
         onClick={() => onChange(longer)}

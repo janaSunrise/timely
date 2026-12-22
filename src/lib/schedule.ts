@@ -64,7 +64,7 @@ export function describeFit(people: Person[], meeting: Range, now: number) {
   if (absent.length === people.length) return "Nobody is free.";
 
   const names = absent.map(({ name }) => (name === "You" ? "you" : name));
-  return `Doesn't work for ${new Intl.ListFormat("en").format(names)}.`;
+  return `Doesn’t work for ${new Intl.ListFormat("en").format(names)}.`;
 }
 
 /** Adds 9 to 5 on every weekday in `period`, on the person's own calendar. */

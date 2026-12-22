@@ -7,5 +7,5 @@ export function inkColor(index: number) {
 
 /** A stronger version of an ink, for outlines. */
 export function edgeColor(ink: string) {
-  return `color-mix(in oklab, ${ink} 50%, var(--foreground))`;
+  return `color-mix(in oklab, ${ink} 45%, var(--foreground))`;
 }

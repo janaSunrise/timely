@@ -37,22 +37,22 @@ export function PlannedMeetings({ meetings, zone }: PlannedMeetingsProps) {
           <Button
             variant="ghost"
             size="lg"
+            className="tabular-nums"
             aria-label={`Planned meetings: ${meetings.length}`}
           />
         }
       >
         <CalendarCheckIcon data-icon="inline-start" />
-        {meetings.length}
-        <span className="hidden wide:inline">planned</span>
+        {`${meetings.length} planned`}
       </DialogTrigger>
       <DialogContent className="gap-5 p-6 sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold">
+          <DialogTitle className="text-lg font-medium">
             Planned meetings
           </DialogTitle>
           <DialogDescription>
             {meetings.length > 0
-              ? "Invites list the time in everyone's own city."
+              ? "Invites list the time in everyone’s own city."
               : "Nothing planned. Pick a time and press Plan meeting."}
           </DialogDescription>
         </DialogHeader>
@@ -71,7 +71,7 @@ function MeetingItem({ meeting, zone }: { meeting: Meeting; zone: string }) {
     <li className="rounded-lg bg-muted p-2">
       <div className="flex items-start gap-2 pl-2.5">
         <div className="min-w-0 flex-1 py-1">
-          <p className="truncate font-semibold">{meeting.title}</p>
+          <p className="truncate font-medium">{meeting.title}</p>
           <p className="text-muted-foreground">{formatSpan(meeting, zone)}</p>
         </div>
         <Button
@@ -105,7 +105,7 @@ function removeMeetingWithUndo(meeting: Meeting) {
 async function copyInvite(meeting: Meeting) {
   try {
     await navigator.clipboard.writeText(inviteText(meeting));
-    toast("Invite copied, with everyone's local time");
+    toast("Invite copied, with everyone’s local time");
   } catch {
     toast("Your browser blocked copying. Allow clipboard access and try again.");
   }

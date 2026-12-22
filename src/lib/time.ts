@@ -128,6 +128,20 @@ export function formatSpan({ start, end }: Range, zone: string) {
   }).formatRange(start, end);
 }
 
+/** Just the clock times, without repeating "am" or "pm" when they match. */
+export function formatHours({ start, end }: Range, zone: string) {
+  const isSameDay = daysBetween(civilDateOf(start, zone), civilDateOf(end, zone)) === 0;
+  // Across midnight, formatRange would spell out both dates.
+  return isSameDay
+    ? formatter(zone, { hour: "numeric", minute: "2-digit" }).formatRange(start, end)
+    : `${formatTime(start, zone)} – ${formatTime(end, zone)}`;
+}
+
+/** The month a span falls in, or both months when it crosses into the next. */
+export function formatMonths({ start, end }: Range, zone: string) {
+  return formatter(zone, { month: "long", year: "numeric" }).formatRange(start, end - 1);
+}
+
 export function formatOffset(instant: number, zone: string) {
   const parts = formatter(
     zone,

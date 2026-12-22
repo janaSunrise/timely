@@ -44,7 +44,7 @@ export function PersonDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-6 p-6">
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold">
+          <DialogTitle className="text-lg font-medium">
             {person ? `Edit ${person.name}` : "Add a person"}
           </DialogTitle>
           <DialogDescription>

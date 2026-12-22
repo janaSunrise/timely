@@ -1,6 +1,6 @@
 import type { Meeting, Person, Plan } from "@/lib/plan";
 import { updatePlan } from "@/lib/plan-store";
-import type { Range } from "@/lib/ranges";
+import { addRange, type Range } from "@/lib/ranges";
 
 export function setTitle(title: string) {
   updatePlan((plan) => ({ ...plan, title }));
@@ -23,6 +23,17 @@ export function updatePerson(id: string, changes: Partial<Person>) {
     ...plan,
     people: plan.people.map((person) =>
       person.id === id ? { ...person, ...changes } : person,
+    ),
+  }));
+}
+
+export function addFreeTime(id: string, range: Range) {
+  updatePlan((plan) => ({
+    ...plan,
+    people: plan.people.map((person) =>
+      person.id === id
+        ? { ...person, free: addRange(person.free, range) }
+        : person,
     ),
   }));
 }
