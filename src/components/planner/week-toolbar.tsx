@@ -14,10 +14,10 @@ type WeekToolbarProps = { view: PlanView; meetings: Meeting[] };
 export function WeekToolbar({ view, meetings }: WeekToolbarProps) {
   return (
     <div className="flex items-center gap-1">
-      <h2 className="mr-2 font-medium">{formatMonths(view.week, view.zone)}</h2>
       <Button
         variant="ghost"
         size="icon-lg"
+        className="-ml-2.5"
         aria-label="Previous week"
         disabled={view.isFirstWeek}
         onClick={() => view.shiftDays(-DAYS_PER_WEEK)}
@@ -32,6 +32,9 @@ export function WeekToolbar({ view, meetings }: WeekToolbarProps) {
       >
         <ChevronRightIcon />
       </Button>
+      <h2 className="ml-1 text-sm font-medium whitespace-nowrap sm:text-base">
+        {formatMonths(view.week, view.zone)}
+      </h2>
       <div className="-mr-2 ml-auto flex items-center gap-1">
         <PlannedMeetings meetings={meetings} zone={view.zone} />
         <ThemeToggle />
