@@ -1,6 +1,5 @@
 import { HOUR, MINUTE } from "@/lib/time";
 
-/** The meeting lengths on offer, shortest first. */
 export const DURATIONS = [
   { value: 30 * MINUTE, label: "30 min" },
   { value: HOUR, label: "1 hour" },
@@ -9,7 +8,6 @@ export const DURATIONS = [
   { value: 3 * HOUR, label: "3 hours" },
 ];
 
-/** The length on offer closest to `length`, among those no longer than `limit`. */
 export function nearestDuration(length: number, limit: number) {
   return DURATIONS.map(({ value }) => value)
     .filter((value) => value <= limit)

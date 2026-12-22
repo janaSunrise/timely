@@ -16,7 +16,6 @@ export const metadata: Metadata = {
   description: "Find a time that works for everyone, wherever they are.",
 };
 
-// The page background in each theme, for the browser's own bars.
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#eff2f2" },

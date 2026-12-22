@@ -14,7 +14,6 @@ import { DialogFrame } from "./dialog-frame";
 
 type ShareDialogProps = { plan: Plan; now: number };
 
-/** Copies a link that others open to add their own times. */
 export function ShareDialog({ plan, now }: ShareDialogProps) {
   const [open, setOpen] = useState(false);
 

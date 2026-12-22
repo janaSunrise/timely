@@ -51,7 +51,6 @@ export function contains({ start, end }: Range, instant: number): boolean {
   return start <= instant && instant < end;
 }
 
-/** Whether two ranges share any time. Touching ends don't count. */
 export function overlaps(a: Range, b: Range): boolean {
   return a.start < b.end && b.start < a.end;
 }

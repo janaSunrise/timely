@@ -1,20 +1,18 @@
-# Timely
+<div align="center">
+  <img src="public/logo.png" alt="Timely logo" width="96" height="96" />
+  <h1>Timely</h1>
+  <p>Find a time that works for everyone, wherever they are.</p>
+</div>
 
-Find a time that works for everyone, wherever they are.
+Mark when each person is free, on their own clock. Gold is where everyone
+overlaps, so that's where the meeting goes.
 
-Mark when each person is free on their own clock. Where everyone overlaps turns
-gold, and you drag the meeting onto it.
+- **Plan** across time zones, with day and night shaded for each person.
+- **Share** a link. People mark their times and send one back.
+- **Invite** with everyone's local time, or a calendar file.
 
-## What it does
-
-- Shows the week on any person's clock, with day and night shaded.
-- Suggests the first time that suits everyone and isn't already planned.
-- Shares a plan as a link. People mark their times and send a link back.
-- Writes invites in each person's local time and exports calendar files.
-
-There is no server or account. A plan is saved in the browser, and a shared link
-carries the whole plan after the `#`, which browsers don't send anywhere. Links
-are snapshots: change the plan and you need to share a new one.
+No account and no server: plans stay in your browser, and a shared link carries
+a copy of the plan inside it.
 
 ## Run it
 
@@ -23,15 +21,6 @@ bun install
 bun dev
 ```
 
-`bun run build` makes the production build and `bun run lint` checks the code.
+## License
 
-## Theme
-
-Colors, shadows and easing live in `registry/timely.json`, a shadcn theme. Change
-them there and run `bun run theme`, which writes `src/app/globals.css`.
-
-## Code
-
-- `src/lib` holds the plan, time zone math, scheduling and sharing.
-- `src/components/planner` holds the interface.
-- `src/components/ui` holds shadcn components.
+[Apache 2.0](LICENSE)

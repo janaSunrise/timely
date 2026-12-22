@@ -11,7 +11,6 @@ export function fractionOf(instant: number, day: Range) {
   return (instant - day.start) / (day.end - day.start);
 }
 
-/** The same, as a CSS length from the top of a column. */
 export function topOf(instant: number, day: Range) {
   return `${fractionOf(instant, day) * 100}%`;
 }
@@ -21,7 +20,6 @@ export function spanStyle(range: Range, day: Range) {
   return { top: topOf(range.start, day), height: `${height * 100}%` };
 }
 
-/** Color stops that shade `day` by how light it is in `zone`. */
 export function daylightStops(day: Range, zone: string) {
   return sampleLight(day, zone)
     .map(
@@ -31,7 +29,6 @@ export function daylightStops(day: Range, zone: string) {
     .join(", ");
 }
 
-/** Where the pointer is inside `element`. */
 export function pointIn(element: Element, event: PointerEvent): Point {
   const { left, top, width, height } = element.getBoundingClientRect();
   return {
@@ -40,7 +37,6 @@ export function pointIn(element: Element, event: PointerEvent): Point {
   };
 }
 
-/** Where the pointer is in the week, for things that are dragged across it. */
 export function pointInWeek(event: PointerEvent): Point {
   const week = event.currentTarget.closest("[data-week-grid]");
   return pointIn(week ?? event.currentTarget, event);

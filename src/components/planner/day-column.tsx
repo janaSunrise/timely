@@ -15,14 +15,12 @@ import { usePainting, type Grip } from "./use-painting";
 const INK_STRENGTH = 0.8;
 const CROWD = 3;
 
-/** Every block leaves the same margin inside its day. */
 const BLOCK = "absolute inset-x-0.5 rounded-sm sm:inset-x-1";
 
 type DayColumnProps = {
   people: Person[];
   /** The person whose free time is being marked. */
   active: Person;
-  /** Meetings already planned. */
   meetings: Meeting[];
   day: Range;
   now: number;
@@ -141,7 +139,6 @@ function HourLines({ day, zone }: { day: Range; zone: string }) {
 
 type InkProps = { ranges: Range[]; day: Range; color: string; strength: number };
 
-/** One person's free time. Inks deepen each other where they overlap. */
 function Ink({ ranges, day, color, strength }: InkProps) {
   return ranges.map((range, index) => (
     <div
@@ -162,7 +159,6 @@ type SharedBlockProps = {
   isLabelled: boolean;
 };
 
-/** Time that suits everyone. It covers the inks, so it always looks the same. */
 function SharedBlock({ range, day, zone, isLabelled }: SharedBlockProps) {
   const length = range.end - range.start;
 
@@ -188,7 +184,6 @@ function SharedBlock({ range, day, zone, isLabelled }: SharedBlockProps) {
 
 type EditableBlockProps = { block: Range; day: Range; color: string };
 
-/** The outline of the active person's block, with grips to resize it. */
 function EditableBlock({ block, day, color }: EditableBlockProps) {
   return (
     <div
@@ -220,7 +215,6 @@ function GripHandle({ side }: { side: Grip }) {
 
 type PlannedBlockProps = { title: string; range: Range; day: Range };
 
-/** A meeting that's been planned: settled on paper, with a tick. */
 function PlannedBlock({ title, range, day }: PlannedBlockProps) {
   return (
     <div
@@ -238,7 +232,6 @@ function PlannedBlock({ title, range, day }: PlannedBlockProps) {
 
 type DrawingTimesProps = { range: Range; day: Range; zone: string };
 
-/** Start and end times on a block while it's being drawn, moved or resized. */
 function DrawingTimes({ range, day, zone }: DrawingTimesProps) {
   return (
     <div
@@ -254,7 +247,6 @@ function DrawingTimes({ range, day, zone }: DrawingTimesProps) {
   );
 }
 
-/** Dims the hours that have gone, down to a line at the present moment. */
 function Past({ until, day }: { until: number; day: Range }) {
   return (
     <div

@@ -1,7 +1,6 @@
 import type { Meeting } from "@/lib/plan";
 import { formatSpan } from "@/lib/time";
 
-/** A plain-text invite with the meeting in everyone's own time. */
 export function inviteText(meeting: Meeting): string {
   const times = meeting.attendees.map(
     ({ name, city, zone }) => `${name} (${city}): ${formatSpan(meeting, zone)}`,

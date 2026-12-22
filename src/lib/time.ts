@@ -6,7 +6,7 @@ export const HOUR = 60 * MINUTE;
 export const SLOT = 30 * MINUTE;
 
 /** A calendar date with no time zone attached. Months run from 1 to 12. */
-export type CivilDate = { year: number; month: number; day: number };
+type CivilDate = { year: number; month: number; day: number };
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -69,8 +69,7 @@ export function isWeekend(date: CivilDate): boolean {
   return weekday === 0 || weekday === 6;
 }
 
-/** The instant a clock in `zone` reads `hour` on `date`. */
-export function instantOf(date: CivilDate, hour: number, zone: string): number {
+function instantOf(date: CivilDate, hour: number, zone: string): number {
   const target = toUtc(date) + hour * HOUR;
   const offsetAt = (instant: number) => wallClock(instant, zone) - instant;
 
@@ -79,7 +78,6 @@ export function instantOf(date: CivilDate, hour: number, zone: string): number {
   return target - offsetAt(guess);
 }
 
-/** From one hour to another on `date`, by a clock in `zone`. */
 export function hoursOn(
   date: CivilDate,
   from: number,
@@ -89,7 +87,6 @@ export function hoursOn(
   return { start: instantOf(date, from, zone), end: instantOf(date, to, zone) };
 }
 
-/** The same time on the clock in `zone`, a number of days later. */
 export function sameTimeAfter(instant: number, days: number, zone: string) {
   const date = civilDateOf(instant, zone);
   const hour = (wallClock(instant, zone) - toUtc(date)) / HOUR;
@@ -144,7 +141,6 @@ export function formatHours({ start, end }: Range, zone: string) {
     : `${formatTime(start, zone)} – ${formatTime(end, zone)}`;
 }
 
-/** The month a span falls in, or both months when it crosses into the next. */
 export function formatMonths({ start, end }: Range, zone: string) {
   const last = end - 1;
   const isOneMonth =
@@ -165,7 +161,6 @@ export function formatOffset(instant: number, zone: string) {
   return parts.find((part) => part.type === "timeZoneName")?.value ?? "";
 }
 
-/** Midnight on `date`, written as if it were a UTC timestamp. */
 function toUtc({ year, month, day }: CivilDate): number {
   return Date.UTC(year, month - 1, day);
 }

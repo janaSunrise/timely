@@ -122,7 +122,6 @@ function DayHeading({ number, isMeetingDay, children }: DayHeadingProps) {
   );
 }
 
-/** Hours on the clock of whoever is being marked. */
 function HourGutter({ day, zone }: { day: Range; zone: string }) {
   return (
     <div aria-hidden className="relative text-muted-foreground tabular-nums">

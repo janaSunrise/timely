@@ -2,7 +2,6 @@ import { localPlace, type Place } from "@/lib/places";
 import { addRange, type Range } from "@/lib/ranges";
 import { addDays, civilDateOf, HOUR, hoursOn } from "@/lib/time";
 
-/** Who someone is and where their clock is. */
 export type PersonDetails = Place & { name: string };
 
 export type Person = PersonDetails & { id: string; free: Range[] };
@@ -24,12 +23,10 @@ export type Plan = {
   meetings: Meeting[];
 };
 
-/** What a plan is called until someone names it. */
 export const DEFAULT_TITLE = "Catch-up";
 
 const EXAMPLE_DAYS = 5;
 
-/** A blank plan with only the person using the app in it. */
 export function newPlan(): Plan {
   return {
     id: crypto.randomUUID(),
@@ -40,12 +37,10 @@ export function newPlan(): Plan {
   };
 }
 
-/** The plan's name, or the default one if it was cleared. */
 export function planTitle({ title }: Pick<Plan, "title">) {
   return title.trim() || DEFAULT_TITLE;
 }
 
-/** Whether a plan is still blank, so nothing is lost by replacing it. */
 export function isBlank(plan: Plan) {
   const { people } = plan;
   return (
@@ -55,7 +50,6 @@ export function isBlank(plan: Plan) {
   );
 }
 
-/** A filled-in plan, for seeing how the week works before making one. */
 export function examplePlan(now: number): Plan {
   const home = localPlace();
 

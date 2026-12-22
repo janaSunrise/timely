@@ -12,17 +12,12 @@ import type { PlanView } from "./use-plan-view";
 
 type MeetingPanelProps = {
   plan: Plan;
-  /** The person whose clock the week is showing. */
   active: Person;
   view: PlanView;
   now: number;
 };
 
-/**
- * Where the meeting card is resting, who that suits, and the button to plan it.
- * On small screens the button sits beside the time, and the text keeps a fixed
- * height so the week doesn't resize while the card is dragged.
- */
+/** On small screens the text keeps a fixed height, so the week doesn't resize mid-drag. */
 export function MeetingPanel({ plan, active, view, now }: MeetingPanelProps) {
   const { people, duration, meetings } = plan;
   const { meeting, zone, firstOpenStart } = view;

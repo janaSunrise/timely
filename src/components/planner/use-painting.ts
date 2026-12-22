@@ -33,7 +33,6 @@ type PaintingOptions = {
   day: Range;
   free: Range[];
   onPaint: (free: Range[]) => void;
-  /** Reports a block that was clicked away, so it can be offered back. */
   onRemove: (block: Range) => void;
   /**
    * Reports the time under the pointer or keyboard, or null when it leaves, and
@@ -134,7 +133,6 @@ export function usePainting({
   }
 
   return {
-    /** The block being drawn, moved or resized. */
     drawing: stroke?.range ?? null,
     /** The hour a click would add, when the pointer is over empty time. */
     preview:
@@ -193,7 +191,6 @@ function beginStroke(
   };
 }
 
-/** An hour from `start`, cut short if the day ends first. */
 function hourFrom(start: number, day: Range): Range {
   return { start, end: Math.min(start + HOUR, day.end) };
 }

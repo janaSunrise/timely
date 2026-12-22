@@ -44,7 +44,7 @@ export function listPlaces(): Place[] {
   );
 }
 
-export function placeOfZone(zone: string): Place {
+function placeOfZone(zone: string): Place {
   const name = (zone.split("/").at(-1) ?? zone).replaceAll("_", " ");
   return { city: CURRENT_NAMES[name] ?? name, zone };
 }

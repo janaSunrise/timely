@@ -2,14 +2,10 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type EmptyWeekProps = {
-  /** The quickest way to fill the week, when there is one. */
   action?: { label: string; onClick: () => void };
 };
 
-/**
- * Says how to fill a week with nothing marked in it. It sits over the small
- * hours, and lets the pointer through so the days beneath can still be marked.
- */
+/** Lets the pointer through, so the days beneath can still be marked. */
 export function EmptyWeek({ action }: EmptyWeekProps) {
   return (
     <div className="pointer-events-none absolute top-2 left-2 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-1 rounded-lg bg-popover py-1 pr-1 pl-3 text-sm text-popover-foreground shadow-lift">

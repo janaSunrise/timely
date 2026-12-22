@@ -6,10 +6,6 @@ import { daylightStops, fractionOf } from "./geometry";
 
 type PersonDayProps = { person: Person; color: string; meeting: Range };
 
-/**
- * Someone's own day, midnight to midnight: when it's light where they are, when
- * they're free, and where the meeting lands in it.
- */
 export function PersonDay({ person, color, meeting }: PersonDayProps) {
   const { zone, free } = person;
   const day = dayRange(civilDateOf(meeting.start, zone), zone);

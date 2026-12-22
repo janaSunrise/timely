@@ -53,7 +53,6 @@ export function removePerson(id: string) {
   }));
 }
 
-/** Adds a meeting for everyone in the plan, keeping their time zones with it. */
 export function planMeeting(plan: Plan, range: Range) {
   addMeeting({
     ...range,
@@ -82,7 +81,6 @@ export function keepPlan() {
   updatePlan((plan) => plan);
 }
 
-/** Starts over with a blank plan, as the same person. Returns an undo. */
 export function startNewPlan() {
   return updateWithUndo(({ people: [me], meetings }) => ({
     ...newPlan(),
@@ -91,12 +89,10 @@ export function startNewPlan() {
   }));
 }
 
-/** Opens the example plan. Planned meetings stay. Returns an undo. */
 export function openExample(now: number) {
   return updateWithUndo(({ meetings }) => ({ ...examplePlan(now), meetings }));
 }
 
-/** Switches to a shared plan as `me`. Planned meetings stay. Returns an undo. */
 export function openSharedPlan({ plan, people }: SharedPlan, me: Person) {
   return updateWithUndo(({ meetings }) => ({
     ...plan,
@@ -105,7 +101,7 @@ export function openSharedPlan({ plan, people }: SharedPlan, me: Person) {
   }));
 }
 
-/** Takes in the sender's times, and anyone they added. Returns an undo. */
+/** Takes in the sender's times, and anyone they added. */
 export function addReply({ sender, people }: SharedPlan) {
   return updateWithUndo((plan) => {
     const known = new Set(plan.people.map(({ id }) => id));
@@ -121,6 +117,7 @@ export function addReply({ sender, people }: SharedPlan) {
   });
 }
 
+/** Returns a function that puts the plan back. */
 function updateWithUndo(change: (plan: Plan) => Plan) {
   let before: Plan;
   updatePlan((plan) => {

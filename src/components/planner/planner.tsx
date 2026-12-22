@@ -94,7 +94,6 @@ function PlannerView({ plan, now }: { plan: Plan; now: number }) {
   return (
     <div className="flex h-full flex-col gap-3 wide:grid wide:grid-cols-[18rem_minmax(0,1fr)] wide:grid-rows-[minmax(0,auto)_1fr] lg:gap-x-8">
       <section className="flex min-h-0 min-w-0 shrink-0 flex-col gap-2 wide:shrink lg:gap-5">
-        {/* One row on small screens. On large ones the name gets its own. */}
         <div className="flex shrink-0 flex-wrap items-center">
           <Image src="/logo.png" alt="" width={32} height={32} preload />
           <h1 className="h-9 flex-1 items-center pl-2 font-medium max-lg:sr-only lg:flex">
@@ -125,7 +124,6 @@ function PlannerView({ plan, now }: { plan: Plan; now: number }) {
           </p>
         </div>
 
-        {/* People sit in a strip on small screens and a list beside the week. */}
         <div className="-m-1 flex min-h-0 items-center gap-1 scroll-fade-x overflow-x-auto p-1 wide:flex-col wide:items-stretch wide:overflow-visible">
           <ul className="flex shrink-0 gap-1 wide:shrink wide:-m-1 wide:min-h-0 wide:scroll-fade wide:flex-col wide:overflow-y-auto wide:p-1">
             {people.map((person, index) => (

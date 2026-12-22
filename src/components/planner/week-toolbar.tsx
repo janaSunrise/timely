@@ -10,7 +10,6 @@ import { DAYS_PER_WEEK, type PlanView } from "./use-plan-view";
 
 type WeekToolbarProps = { plan: Plan; view: PlanView; now: number };
 
-/** Ways to other weeks, what's been planned, and sharing. */
 export function WeekToolbar({ plan, view, now }: WeekToolbarProps) {
   return (
     <div className="flex items-center gap-1">

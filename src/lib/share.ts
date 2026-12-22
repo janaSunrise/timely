@@ -12,7 +12,6 @@ const MAX_DURATION = 24 * HOUR;
 export type SharedPlan = {
   plan: Pick<Plan, "id" | "title" | "duration">;
   people: Person[];
-  /** Whoever made the link. */
   sender: Person;
 };
 
@@ -40,7 +39,6 @@ export function isShareHash(hash: string) {
   return hash.startsWith(HASH_PREFIX);
 }
 
-/** The plan in a link, or null if the link is damaged. */
 export function readShareHash(hash: string): SharedPlan | null {
   try {
     const data = JSON.parse(decode(hash.slice(HASH_PREFIX.length)));

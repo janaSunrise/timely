@@ -9,7 +9,6 @@ import { isShareHash, readShareHash, type SharedPlan } from "@/lib/share";
 import { DialogFrame } from "./dialog-frame";
 import { toastUndo } from "./toast-undo";
 
-/** Opens when the page was reached by a shared link, and asks what to do. */
 export function SharedPlanDialog({ plan }: { plan: Plan }) {
   const [hash, setHash] = useState(() => window.location.hash);
 
@@ -78,12 +77,10 @@ function Reply({ shared, plan, onDone }: ReplyProps) {
 
 type InvitationProps = {
   shared: SharedPlan;
-  /** The plan this would replace. */
   current: Plan;
   onDone: () => void;
 };
 
-/** Someone else's plan. Whoever opens it says which person they are. */
 function Invitation({ shared, current, onDone }: InvitationProps) {
   const { plan, people, sender } = shared;
   const [me] = current.people;

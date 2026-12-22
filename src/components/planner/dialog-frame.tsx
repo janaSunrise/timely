@@ -13,7 +13,6 @@ type DialogFrameProps = {
   children?: ReactNode;
 };
 
-/** The heading and spacing every dialog shares, with the close button in line. */
 export function DialogFrame({ title, description, children }: DialogFrameProps) {
   return (
     <DialogContent className="gap-6 rounded-3xl p-6 *:data-[slot=dialog-close]:top-7 *:data-[slot=dialog-close]:right-4.5">

@@ -26,10 +26,8 @@ export function sharedTime(people: Person[]): Range[] {
   return intersectAll(people.map((person) => person.free));
 }
 
-/** What a meeting has to fit around. */
 type Request = Pick<Plan, "people" | "duration" | "meetings">;
 
-/** Whether a whole meeting fits in shared time on `day`, from now on. */
 export function hasMeetingTime(
   shared: Range[],
   request: Request,
@@ -62,17 +60,14 @@ export function suggestStart(
   return best.start;
 }
 
-/** The people who aren't free for all of `meeting`. */
 export function findAbsent(people: Person[], meeting: Range): Person[] {
   return people.filter((person) => !covers(person.free, meeting));
 }
 
-/** The planned meeting that `meeting` would overlap, if there is one. */
 export function findClash(meetings: Meeting[], meeting: Range) {
   return meetings.find((planned) => overlaps(planned, meeting));
 }
 
-/** One sentence on who a meeting suits. */
 export function describeFit(
   { people, meetings }: Request,
   meeting: Range,
@@ -105,7 +100,6 @@ export function addWorkdays(person: Person, period: Range): Range[] {
   return clipRanges(hours, period).reduce(addRange, person.free);
 }
 
-/** The free time from the week before `week`, moved into it. */
 export function lastWeekAgain(person: Person, week: Range): Range[] {
   const aWeekLater = (instant: number) => sameTimeAfter(instant, 7, person.zone);
   const lastWeek = {
@@ -118,7 +112,6 @@ export function lastWeekAgain(person: Person, week: Range): Range[] {
   }));
 }
 
-/** Every start left on `day` that isn't over a meeting already planned. */
 function openSlots(
   { duration, meetings }: Request,
   day: Range,

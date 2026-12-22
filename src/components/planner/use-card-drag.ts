@@ -12,7 +12,6 @@ type CardDragOptions = {
   onMove: (position: Point) => void;
 };
 
-/** Carries a card freely over the grid it sits in, then lets it settle. */
 export function useCardDrag({ rest, limit, onMove }: CardDragOptions) {
   const [drag, setDrag] = useState<Drag | null>(null);
 

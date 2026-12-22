@@ -15,10 +15,6 @@ type MeetingCardProps = {
   zone: string;
 };
 
-/**
- * The meeting being placed. Drag it anywhere in the week or use the arrow keys,
- * and drag its lower edge to change how long it lasts.
- */
 export function MeetingCard({ view, zone }: MeetingCardProps) {
   const { days, day, column, meeting } = view;
   const length = meeting.end - meeting.start;
@@ -94,7 +90,6 @@ export function MeetingCard({ view, zone }: MeetingCardProps) {
 
 type LengthHandleProps = { view: PlanView; isShort: boolean };
 
-/** The grip on the meeting's lower edge. It snaps to the lengths on offer. */
 function LengthHandle({ view, isShort }: LengthHandleProps) {
   const { day, meeting } = view;
 

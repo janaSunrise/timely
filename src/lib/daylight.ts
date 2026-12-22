@@ -18,7 +18,6 @@ function lightAt(hour: number): number {
 
 type LightSample = { instant: number; light: number };
 
-/** Hourly light levels across a span, as lived by someone in `zone`. */
 export function sampleLight(range: Range, zone: string): LightSample[] {
   const samples: LightSample[] = [];
   for (let instant = range.start; instant <= range.end; instant += HOUR) {
@@ -27,7 +26,6 @@ export function sampleLight(range: Range, zone: string): LightSample[] {
   return samples;
 }
 
-/** Every third hour on the clock in `zone`, to rule and label a day with. */
 export function hourMarks(range: Range, zone: string): number[] {
   const marks: number[] = [];
   for (let instant = range.start; instant < range.end; instant += STEP) {
@@ -36,7 +34,6 @@ export function hourMarks(range: Range, zone: string): number[] {
   return marks;
 }
 
-/** The hour in `zone`, with minutes as a fraction. */
 function hourOfDay(instant: number, zone: string) {
   return (wallClock(instant, zone) / HOUR) % 24;
 }

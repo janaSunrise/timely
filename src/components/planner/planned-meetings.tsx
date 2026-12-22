@@ -19,7 +19,6 @@ import { toastUndo } from "./toast-undo";
 
 type PlannedMeetingsProps = { meetings: Meeting[]; zone: string; now: number };
 
-/** A button counting the meetings still to come, which opens the list of them. */
 export function PlannedMeetings({ meetings, zone, now }: PlannedMeetingsProps) {
   const [open, setOpen] = useState(false);
   const upcoming = meetings.filter(({ end }) => end > now);

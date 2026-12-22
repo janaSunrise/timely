@@ -7,7 +7,6 @@ import { addDays, civilDateOf, daysBetween, dayRange } from "@/lib/time";
 
 export const DAYS_PER_WEEK = 7;
 
-/** How many days ahead to look for a time that suits everyone. */
 const SEARCH_DAYS = 14;
 
 export type PlanView = ReturnType<typeof usePlanView>;
@@ -37,20 +36,17 @@ export function usePlanView(plan: Plan, now: number) {
       : suggestStart(plan, day, now);
   const openDay = findOpenDay(plan, now);
 
-  /** Moves the meeting, turning to another day if that's where it lands. */
   function moveTo(instant: number) {
     const next = Math.max(instant, dayAt(0, zone, now).start);
     setChosenStart(next);
     setDayOffset(daysBetween(civilDateOf(now, zone), civilDateOf(next, zone)));
   }
 
-  /** Moves the meeting by a step, carrying on into the next day at midnight. */
   function nudge(step: number) {
     const next = start + step;
     moveTo(next + duration > day.end ? day.end : next);
   }
 
-  /** Moves the meeting by whole days, keeping its time. Stops at today. */
   function shiftDays(count: number) {
     const target = dayAt(Math.max(dayOffset + count, 0), zone, now);
     moveTo(target.start + (start - day.start));
@@ -68,10 +64,8 @@ export function usePlanView(plan: Plan, now: number) {
 
   return {
     zone,
-    /** The seven days showing. */
     days,
     week: { start: days[0].start, end: days[DAYS_PER_WEEK - 1].end },
-    /** Which of the days the meeting is on. */
     column,
     day,
     isFirstWeek: firstOffset === 0,
@@ -81,7 +75,6 @@ export function usePlanView(plan: Plan, now: number) {
     shiftDays,
     showThisWeek,
     resetStart,
-    /** The first start that suits everyone, on any day. */
     firstOpenStart:
       openDay === undefined
         ? undefined
@@ -99,7 +92,6 @@ function daysFrom(offset: number, zone: string, now: number): Range[] {
   );
 }
 
-/** The first day from today with a time that suits everyone. */
 function findOpenDay(plan: Plan, now: number) {
   const { zone } = plan.people[0];
   const shared = sharedTime(plan.people);

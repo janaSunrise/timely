@@ -22,7 +22,6 @@ type PersonItemProps = {
   /** The meeting, or the time being pointed at. */
   moment: Range;
   isFree: boolean;
-  /** Whether they've marked any time in the week showing. */
   hasTimes: boolean;
   /** The zone the week is in. Days are only named where they differ from it. */
   homeZone: string;
@@ -35,7 +34,6 @@ type PersonItemProps = {
   onRemove?: () => void;
 };
 
-/** Someone in the plan, with their clock. Picking them picks up their ink. */
 export function PersonItem({
   person,
   color,
@@ -118,7 +116,6 @@ export function PersonItem({
   );
 }
 
-/** Someone's ink: a full drop while they're free, an empty one while they're not. */
 function InkDrop({ color, isFilled }: { color: string; isFilled: boolean }) {
   return (
     <span
