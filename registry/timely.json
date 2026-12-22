@@ -1,0 +1,90 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "timely",
+  "type": "registry:theme",
+  "title": "Timely",
+  "description": "Matte stone and navy, with five pale inks for people and one green for shared time. Light and dark.",
+  "cssVars": {
+    "theme": {
+      "font-sans": "var(--font-familjen), ui-sans-serif, system-ui, sans-serif",
+      "font-heading": "var(--font-familjen), ui-sans-serif, system-ui, sans-serif",
+      "ease-glide": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "ease-settle": "cubic-bezier(0.3, 1.3, 0.5, 1)",
+      "shadow-matte": "inset 0 -1.5px 0 rgb(0 0 0 / 0.16), 0 1px 2px rgb(0 0 0 / 0.1)",
+      "grain": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .2 0 0 0 -.06'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E\")",
+      "color-together": "var(--together)",
+      "color-together-foreground": "var(--together-foreground)"
+    },
+    "light": {
+      "background": "#e4e6e8",
+      "foreground": "#222939",
+      "card": "#f0f1f1",
+      "card-foreground": "#222939",
+      "popover": "#f0f1f1",
+      "popover-foreground": "#222939",
+      "primary": "#33415f",
+      "primary-foreground": "#f2f4f8",
+      "secondary": "#c6cbd2",
+      "secondary-foreground": "#222939",
+      "muted": "#d6d9dd",
+      "muted-foreground": "#596173",
+      "accent": "#d6d9dd",
+      "accent-foreground": "#222939",
+      "destructive": "#a63f3a",
+      "border": "#c6cbd2",
+      "input": "#aab1bd",
+      "ring": "#33415f",
+      "night": "#dcdfe4",
+      "day": "#f6f5f1",
+      "ink-1": "#a9cbea",
+      "ink-2": "#f0bcc6",
+      "ink-3": "#f2e0a6",
+      "ink-4": "#b9dcc6",
+      "ink-5": "#cfc0ea",
+      "radius": "1.125rem",
+      "together": "#3a7f66",
+      "together-foreground": "#f2f8f4"
+    },
+    "dark": {
+      "background": "#17191f",
+      "foreground": "#e3e6ec",
+      "card": "#242833",
+      "card-foreground": "#e3e6ec",
+      "popover": "#242833",
+      "popover-foreground": "#e3e6ec",
+      "primary": "#c9d3ea",
+      "primary-foreground": "#1a2132",
+      "secondary": "#363c4b",
+      "secondary-foreground": "#e3e6ec",
+      "muted": "#242833",
+      "muted-foreground": "#99a1b3",
+      "accent": "#2f3543",
+      "accent-foreground": "#e3e6ec",
+      "destructive": "#e58b85",
+      "border": "#363c4b",
+      "input": "#474f61",
+      "ring": "#c9d3ea",
+      "night": "#1c1f28",
+      "day": "#2a2c33",
+      "ink-1": "#345f92",
+      "ink-2": "#8c4459",
+      "ink-3": "#7a6423",
+      "ink-4": "#2f6b5c",
+      "ink-5": "#5f4f94",
+      "together": "#8ed9b4",
+      "together-foreground": "#123527"
+    }
+  },
+  "css": {
+    "@custom-variant wide (@media (width >= 64rem) or ((width >= 40rem) and (height < 32rem)))": {},
+    "@layer components": {
+      "[data-slot=\"button\"]:is(.bg-primary, .bg-secondary)": {
+        "background-image": "var(--grain)",
+        "box-shadow": "var(--shadow-matte)"
+      }
+    },
+    "@utility grain": {
+      "background-image": "var(--grain)"
+    }
+  }
+}
