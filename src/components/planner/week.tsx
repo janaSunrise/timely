@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { hourMarks } from "@/lib/daylight";
 import type { Meeting, Person } from "@/lib/plan";
 import { addFreeTime, updatePerson } from "@/lib/plan-actions";
-import { contains, type Range } from "@/lib/ranges";
+import { addRange, clipRanges, contains, type Range } from "@/lib/ranges";
+import { lastWeekAgain } from "@/lib/schedule";
 import {
   formatDayNumber,
   formatHour,
@@ -13,6 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { DayColumn } from "./day-column";
+import { EmptyWeek } from "./empty-week";
 import { topOf } from "./geometry";
 import { MeetingCard } from "./meeting-card";
 import { toastRemoved } from "./toast-removed";
@@ -35,7 +37,9 @@ export function Week({
   now,
   onPoint,
 }: WeekProps) {
-  const { days, day: meetingDay, meeting, zone } = view;
+  const { days, day: meetingDay, meeting, week, zone } = view;
+  const isEmpty = clipRanges(active.free, week).length === 0;
+  const lastWeek = isEmpty ? lastWeekAgain(active, week) : [];
 
   function offerBack(block: Range) {
     toastRemoved(formatHours(block, active.zone), () =>
@@ -43,9 +47,13 @@ export function Week({
     );
   }
 
+  function repeatLastWeek() {
+    updatePerson(active.id, { free: lastWeek.reduce(addRange, active.free) });
+  }
+
   return (
     <div className="grid h-full grid-cols-[2.75rem_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-x-2 gap-y-2 text-xs sm:grid-cols-[3.5rem_minmax(0,1fr)]">
-      <p className="self-baseline-last truncate text-right text-muted-foreground">
+      <p className="line-clamp-2 self-baseline-last text-right sm:block sm:max-w-22 sm:justify-self-end sm:truncate text-muted-foreground">
         {active.city}
       </p>
       <div className="grid grid-cols-7 self-baseline-last sm:text-sm">
@@ -78,6 +86,11 @@ export function Week({
             />
           ))}
         </div>
+        {isEmpty && (
+          <EmptyWeek
+            onRepeat={lastWeek.length > 0 ? repeatLastWeek : undefined}
+          />
+        )}
         <MeetingCard view={view} zone={active.zone} />
       </div>
     </div>

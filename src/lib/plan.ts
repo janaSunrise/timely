@@ -14,6 +14,8 @@ export type Meeting = Range & {
 };
 
 export type Plan = {
+  /** Shared links carry this, so a reply finds the plan it belongs to. */
+  id: string;
   title: string;
   /** Meeting length in milliseconds. */
   duration: number;
@@ -36,6 +38,7 @@ export function examplePlan(now: number): Plan {
   };
 
   return {
+    id: crypto.randomUUID(),
     title: "Team catch-up",
     duration: HOUR,
     people: [

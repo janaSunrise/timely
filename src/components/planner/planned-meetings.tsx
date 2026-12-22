@@ -8,19 +8,13 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { calendarFile, inviteText } from "@/lib/invite";
 import type { Meeting } from "@/lib/plan";
 import { addMeeting, removeMeeting } from "@/lib/plan-actions";
 import { formatSpan } from "@/lib/time";
 
+import { DialogFrame } from "./dialog-frame";
 import { toastRemoved } from "./toast-removed";
 
 type PlannedMeetingsProps = { meetings: Meeting[]; zone: string };
@@ -43,25 +37,25 @@ export function PlannedMeetings({ meetings, zone }: PlannedMeetingsProps) {
         }
       >
         <CalendarCheckIcon data-icon="inline-start" />
-        {`${meetings.length} planned`}
+        <span>
+          {meetings.length}
+          <span className="hidden sm:inline"> planned</span>
+        </span>
       </DialogTrigger>
-      <DialogContent className="gap-5 p-6 sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="text-lg font-medium">
-            Planned meetings
-          </DialogTitle>
-          <DialogDescription>
-            {meetings.length > 0
-              ? "Invites list the time in everyone’s own city."
-              : "Nothing planned. Pick a time and press Plan meeting."}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogFrame
+        title="Planned meetings"
+        description={
+          meetings.length > 0
+            ? "Invites list the time in everyone’s own city."
+            : "Nothing planned. Pick a time and press Plan meeting."
+        }
+      >
         <ul className="-mx-2 grid max-h-[50dvh] gap-2 overflow-y-auto px-2">
           {meetings.map((meeting) => (
             <MeetingItem key={meeting.id} meeting={meeting} zone={zone} />
           ))}
         </ul>
-      </DialogContent>
+      </DialogFrame>
     </Dialog>
   );
 }

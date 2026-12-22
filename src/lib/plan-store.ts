@@ -30,7 +30,9 @@ function readPlan(): Plan {
 
 function loadPlan(): Plan | null {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
+    // Plans saved before sharing existed have no id.
+    return saved && { id: crypto.randomUUID(), ...saved };
   } catch {
     return null;
   }

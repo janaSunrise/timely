@@ -62,7 +62,7 @@ export function MeetingCard({ view, zone }: MeetingCardProps) {
       className={cn(
         "group/card @container absolute z-10 w-1/7 cursor-grab touch-none px-0.5 outline-none select-none active:cursor-grabbing sm:px-1",
         "transition-[left,top,height,scale] motion-reduce:transition-none",
-        card.isDragging ? "scale-103 duration-75" : "duration-400 ease-settle",
+        card.isDragging ? "scale-103 duration-75" : "duration-280 ease-glide",
       )}
       style={{
         left: `${card.position.x * 100}%`,
@@ -74,7 +74,7 @@ export function MeetingCard({ view, zone }: MeetingCardProps) {
     >
       <div
         className={cn(
-          "relative grid h-full min-h-4 place-content-center rounded-sm bg-popover text-center font-medium whitespace-nowrap text-popover-foreground tabular-nums shadow-lift ring-2 ring-primary group-focus-visible/card:outline-2 group-focus-visible/card:outline-offset-4 group-focus-visible/card:outline-ring",
+          "relative grid h-full min-h-4 place-content-center rounded-sm bg-primary text-center font-medium whitespace-nowrap text-primary-foreground tabular-nums shadow-lift outline-offset-2 outline-ring group-focus-visible/card:outline-2",
           length < HOUR ? "text-[0.6875rem]/none" : "text-sm/tight",
         )}
       >
@@ -82,18 +82,20 @@ export function MeetingCard({ view, zone }: MeetingCardProps) {
           {formatTime(meeting.start, zone)}
         </span>
         {length >= 2 * HOUR && (
-          <span className="hidden text-xs/tight font-normal text-muted-foreground @min-[4rem]:inline">
+          <span className="hidden text-xs/tight font-normal @min-[4rem]:inline">
             to {formatTime(meeting.end, zone)}
           </span>
         )}
-        <LengthHandle view={view} />
+        <LengthHandle view={view} isShort={length < HOUR} />
       </div>
     </div>
   );
 }
 
+type LengthHandleProps = { view: PlanView; isShort: boolean };
+
 /** The grip on the meeting's lower edge. It snaps to the lengths on offer. */
-function LengthHandle({ view }: { view: PlanView }) {
+function LengthHandle({ view, isShort }: LengthHandleProps) {
   const { day, meeting } = view;
 
   function handlePointerDown(event: PointerEvent<HTMLElement>) {
@@ -113,11 +115,13 @@ function LengthHandle({ view }: { view: PlanView }) {
   return (
     <div
       aria-hidden
-      className="absolute inset-x-0 -bottom-3 grid h-4 cursor-ns-resize touch-none place-items-center"
+      className="absolute inset-x-0 -bottom-2.5 h-4 cursor-ns-resize touch-none"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
     >
-      <span className="mb-1 h-1.5 w-6 rounded-full bg-primary" />
+      {!isShort && (
+        <span className="mx-auto mt-0.5 block h-0.5 w-5 rounded-full bg-primary-foreground/60" />
+      )}
     </div>
   );
 }

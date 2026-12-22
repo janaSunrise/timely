@@ -89,6 +89,13 @@ export function hoursOn(
   return { start: instantOf(date, from, zone), end: instantOf(date, to, zone) };
 }
 
+/** The same time on the clock in `zone`, a number of days later. */
+export function sameTimeAfter(instant: number, days: number, zone: string) {
+  const date = civilDateOf(instant, zone);
+  const hour = (wallClock(instant, zone) - toUtc(date)) / HOUR;
+  return instantOf(addDays(date, days), hour, zone);
+}
+
 /** Midnight to midnight, which is 23 or 25 hours long when the clocks change. */
 export function dayRange(date: CivilDate, zone: string): Range {
   return hoursOn(date, 0, 24, zone);
@@ -143,10 +150,10 @@ export function formatMonths({ start, end }: Range, zone: string) {
   const isOneMonth =
     civilDateOf(start, zone).month === civilDateOf(last, zone).month;
   // Two full names are too long for the space, so a pair is shortened.
-  return formatter(zone, {
-    month: isOneMonth ? "long" : "short",
-    year: "numeric",
-  }).formatRange(start, last);
+  return formatter(zone, { month: isOneMonth ? "long" : "short" }).formatRange(
+    start,
+    last,
+  );
 }
 
 export function formatOffset(instant: number, zone: string) {

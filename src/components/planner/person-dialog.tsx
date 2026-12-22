@@ -9,18 +9,14 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { listPlaces, type Place } from "@/lib/places";
 import type { Person, PersonDetails } from "@/lib/plan";
 import { formatOffset } from "@/lib/time";
+
+import { DialogFrame } from "./dialog-frame";
 
 const MAX_RESULTS = 50;
 
@@ -42,17 +38,12 @@ export function PersonDialog({
 }: PersonDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-6 p-6">
-        <DialogHeader>
-          <DialogTitle className="text-lg font-medium">
-            {person ? `Edit ${person.name}` : "Add a person"}
-          </DialogTitle>
-          <DialogDescription>
-            Their hours follow the clock in their city.
-          </DialogDescription>
-        </DialogHeader>
+      <DialogFrame
+        title={person ? `Edit ${person.name}` : "Add a person"}
+        description="Their hours follow the clock in their city."
+      >
         <PersonForm person={person} now={now} onSave={onSave} />
-      </DialogContent>
+      </DialogFrame>
     </Dialog>
   );
 }

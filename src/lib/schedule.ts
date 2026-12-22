@@ -13,6 +13,7 @@ import {
   HOUR,
   hoursOn,
   isWeekend,
+  sameTimeAfter,
   SLOT,
 } from "@/lib/time";
 
@@ -34,15 +35,22 @@ export function hasMeetingTime(
   return upcomingSlots(day, duration, now).some((slot) => covers(shared, slot));
 }
 
-/** The first start that suits the most people, or noon if it suits nobody. */
+/**
+ * The first start that suits the most people. If it suits nobody, that's noon,
+ * or the next slot once noon has gone.
+ */
 export function suggestStart(
   people: Person[],
   day: Range,
   duration: number,
   now: number,
 ): number {
-  let best = { start: day.start + 12 * HOUR, freeCount: 0 };
-  for (const slot of upcomingSlots(day, duration, now)) {
+  const slots = upcomingSlots(day, duration, now);
+  const noon = day.start + 12 * HOUR;
+  const fallback = noon < now && slots.length > 0 ? slots[0].start : noon;
+
+  let best = { start: fallback, freeCount: 0 };
+  for (const slot of slots) {
     const freeCount = people.length - findAbsent(people, slot).length;
     if (freeCount > best.freeCount) best = { start: slot.start, freeCount };
   }
@@ -79,6 +87,19 @@ export function addWorkdays(person: Person, period: Range): Range[] {
     .map((date) => hoursOn(date, WORKDAY.from, WORKDAY.to, person.zone));
 
   return clipRanges(hours, period).reduce(addRange, person.free);
+}
+
+/** The free time from the week before `week`, moved into it. */
+export function lastWeekAgain(person: Person, week: Range): Range[] {
+  const aWeekLater = (instant: number) => sameTimeAfter(instant, 7, person.zone);
+  const lastWeek = {
+    start: sameTimeAfter(week.start, -7, person.zone),
+    end: week.start,
+  };
+  return clipRanges(person.free, lastWeek).map(({ start, end }) => ({
+    start: aWeekLater(start),
+    end: aWeekLater(end),
+  }));
 }
 
 function upcomingSlots(day: Range, duration: number, now: number): Range[] {

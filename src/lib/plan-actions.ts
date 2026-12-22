@@ -1,6 +1,7 @@
 import type { Meeting, Person, Plan } from "@/lib/plan";
 import { updatePlan } from "@/lib/plan-store";
 import { addRange, type Range } from "@/lib/ranges";
+import type { SharedPlan } from "@/lib/share";
 
 export function setTitle(title: string) {
   updatePlan((plan) => ({ ...plan, title }));
@@ -67,4 +68,43 @@ export function removeMeeting(id: string) {
     ...plan,
     meetings: plan.meetings.filter((meeting) => meeting.id !== id),
   }));
+}
+
+/** Saves the plan as it is, so its id is still the same when a reply comes. */
+export function keepPlan() {
+  updatePlan((plan) => plan);
+}
+
+/** Switches to a shared plan as `me`. Planned meetings stay. Returns an undo. */
+export function openSharedPlan({ plan, people }: SharedPlan, me: Person) {
+  return updateWithUndo(({ meetings }) => ({
+    ...plan,
+    meetings,
+    people: [me, ...people.filter(({ id }) => id !== me.id)],
+  }));
+}
+
+/** Takes in the sender's times, and anyone they added. Returns an undo. */
+export function addReply({ sender, people }: SharedPlan) {
+  return updateWithUndo((plan) => {
+    const known = new Set(plan.people.map(({ id }) => id));
+    return {
+      ...plan,
+      people: [
+        ...plan.people.map((person) =>
+          person.id === sender.id ? sender : person,
+        ),
+        ...people.filter(({ id }) => !known.has(id)),
+      ],
+    };
+  });
+}
+
+function updateWithUndo(change: (plan: Plan) => Plan) {
+  let before: Plan;
+  updatePlan((plan) => {
+    before = plan;
+    return change(plan);
+  });
+  return () => updatePlan(() => before);
 }

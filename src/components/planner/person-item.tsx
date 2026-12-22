@@ -9,17 +9,21 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Person } from "@/lib/plan";
+import type { Range } from "@/lib/ranges";
 import { formatTime, formatWeekday } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 import { edgeColor } from "./inks";
+import { PersonDay } from "./person-day";
 
 type PersonItemProps = {
   person: Person;
   color: string;
-  /** The moment to show on this person's clock. */
-  instant: number;
+  /** The meeting, or the time being pointed at. */
+  moment: Range;
   isFree: boolean;
+  /** Whether they've marked any time in the week showing. */
+  hasTimes: boolean;
   /** The zone the week is in. Days are only named where they differ from it. */
   homeZone: string;
   isActive: boolean;
@@ -35,8 +39,9 @@ type PersonItemProps = {
 export function PersonItem({
   person,
   color,
-  instant,
+  moment,
   isFree,
+  hasTimes,
   homeZone,
   isActive,
   onSelect,
@@ -45,6 +50,7 @@ export function PersonItem({
   onEdit,
   onRemove,
 }: PersonItemProps) {
+  const instant = moment.start;
   const weekday = formatWeekday(instant, person.zone);
   const isOtherDay = weekday !== formatWeekday(instant, homeZone);
 
@@ -73,7 +79,10 @@ export function PersonItem({
           {person.city}
         </span>
         <span className="hidden text-right text-sm text-muted-foreground wide:block">
-          {isFree ? "Free" : "Busy"}
+          {isFree ? "Free" : hasTimes ? "Busy" : "No times yet"}
+        </span>
+        <span className="hidden lg:col-span-full lg:grid">
+          <PersonDay person={person} color={color} meeting={moment} />
         </span>
       </button>
       <DropdownMenu>

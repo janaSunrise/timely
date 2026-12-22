@@ -55,6 +55,11 @@ export function usePlanView({ people, duration }: Plan, now: number) {
     moveTo(target.start + (start - day.start));
   }
 
+  /** Comes back to the week starting today, keeping the meeting's weekday. */
+  function showThisWeek() {
+    shiftDays(-firstOffset);
+  }
+
   return {
     zone,
     /** The seven days showing. */
@@ -68,6 +73,7 @@ export function usePlanView({ people, duration }: Plan, now: number) {
     moveTo,
     nudge,
     shiftDays,
+    showThisWeek,
     /** The first start that suits everyone, on any day. */
     firstOpenStart:
       openDay === undefined

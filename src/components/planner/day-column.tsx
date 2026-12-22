@@ -1,3 +1,5 @@
+import { CheckIcon } from "lucide-react";
+
 import { hourMarks } from "@/lib/daylight";
 import type { Meeting, Person } from "@/lib/plan";
 import { clipRanges, type Range } from "@/lib/ranges";
@@ -218,16 +220,17 @@ function GripHandle({ side }: { side: Grip }) {
 
 type PlannedBlockProps = { title: string; range: Range; day: Range };
 
-/** A meeting that's been planned. Solid, unlike the one still being placed. */
+/** A meeting that's been planned: settled on paper, with a tick. */
 function PlannedBlock({ title, range, day }: PlannedBlockProps) {
   return (
     <div
       className={cn(
         BLOCK,
-        "pointer-events-none grid min-h-4 content-center bg-primary px-1.5 text-center text-[0.6875rem]/none font-medium text-primary-foreground",
+        "pointer-events-none flex min-h-4 items-center justify-center gap-1 bg-popover px-1.5 text-[0.6875rem]/none font-medium text-popover-foreground inset-ring inset-ring-primary",
       )}
       style={spanStyle(range, day)}
     >
+      <CheckIcon className="size-3 shrink-0" strokeWidth={3} />
       <span className="hidden truncate py-px @min-[4rem]:block">{title}</span>
     </div>
   );

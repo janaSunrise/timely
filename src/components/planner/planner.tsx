@@ -1,8 +1,10 @@
 "use client";
 
 import { PlusIcon } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import type { Person, PersonDetails, Plan } from "@/lib/plan";
 import {
@@ -12,14 +14,16 @@ import {
   updatePerson,
 } from "@/lib/plan-actions";
 import { useNow, usePlan } from "@/lib/plan-store";
-import { covers, rangeAt, subtractRange } from "@/lib/ranges";
+import { clipRanges, covers, rangeAt, subtractRange } from "@/lib/ranges";
 import { addWorkdays } from "@/lib/schedule";
+import { SLOT } from "@/lib/time";
 
 import { inkColor } from "./inks";
 import { MeetingPanel } from "./meeting-panel";
 import { PersonDialog } from "./person-dialog";
 import { PersonItem } from "./person-item";
 import { PlannerSkeleton } from "./planner-skeleton";
+import { SharedPlanDialog } from "./shared-plan-dialog";
 import { toastRemoved } from "./toast-removed";
 import { usePlanView } from "./use-plan-view";
 import { Week } from "./week";
@@ -31,7 +35,8 @@ export function Planner() {
 
   // Both are only known in the browser.
   if (!plan || now === null) return <PlannerSkeleton />;
-  return <PlannerView plan={plan} now={now} />;
+  // Another plan starts fresh, with its own week and person showing.
+  return <PlannerView key={plan.id} plan={plan} now={now} />;
 }
 
 function PlannerView({ plan, now }: { plan: Plan; now: number }) {
@@ -45,6 +50,9 @@ function PlannerView({ plan, now }: { plan: Plan; now: number }) {
     person: null,
   });
   const active = people.find(({ id }) => id === activeId) ?? people[0];
+  const isMe = active === people[0];
+  const moment =
+    pointed === null ? view.meeting : { start: pointed, end: pointed + SLOT };
 
   function handlePoint(instant: number | null, isMarkingIt: boolean) {
     setPointed(instant);
@@ -72,20 +80,23 @@ function PlannerView({ plan, now }: { plan: Plan; now: number }) {
   return (
     <div className="flex h-full flex-col gap-3 wide:grid wide:grid-cols-[18rem_minmax(0,1fr)] wide:grid-rows-[minmax(0,auto)_1fr] lg:gap-x-8">
       <section className="flex min-h-0 min-w-0 shrink-0 flex-col gap-2 wide:shrink lg:gap-5">
-        <div className="shrink-0">
-          <p className="hidden h-9 items-center text-sm text-muted-foreground lg:flex">
+        {/* One row on small screens. On large ones the name gets its own. */}
+        <div className="flex shrink-0 flex-wrap items-center">
+          <Image src="/logo.png" alt="" width={32} height={32} preload />
+          <p className="hidden h-9 flex-1 items-center pl-2 font-medium lg:flex">
             Timely
           </p>
           <input
             aria-label="Plan name"
             placeholder="Name this plan"
-            className="-ml-3 w-[calc(100%+0.75rem)] rounded-lg px-3 py-1 text-2xl font-medium tracking-[-0.03em] outline-none placeholder:text-muted-foreground hover:bg-accent focus-visible:bg-accent lg:text-3xl"
+            className="min-w-0 flex-1 rounded-lg px-2 py-1 text-2xl font-medium tracking-[-0.03em] outline-none placeholder:text-muted-foreground hover:bg-accent focus-visible:bg-accent lg:order-1 lg:-mx-3 lg:mt-3 lg:basis-[calc(100%+1.5rem)] lg:px-3 lg:text-3xl"
             value={plan.title}
             onChange={(event) => setTitle(event.target.value)}
           />
-          <p className="hidden pt-1 text-sm text-muted-foreground lg:block">
+          <ThemeToggle />
+          <p className="order-2 hidden pt-1 text-sm text-muted-foreground lg:block">
             Drag down a day to mark when{" "}
-            {active.name === "You" ? "you’re" : `${active.name} is`} free.
+            {isMe ? "you’re" : `${active.name} is`} free.
           </p>
         </div>
 
@@ -97,8 +108,9 @@ function PlannerView({ plan, now }: { plan: Plan; now: number }) {
                 key={person.id}
                 person={person}
                 color={inkColor(index)}
-                instant={pointed ?? view.meeting.start}
+                moment={moment}
                 isFree={isFree(person)}
+                hasTimes={clipRanges(person.free, view.week).length > 0}
                 homeZone={view.zone}
                 isActive={person === active}
                 onSelect={() => setActiveId(person.id)}
@@ -130,7 +142,7 @@ function PlannerView({ plan, now }: { plan: Plan; now: number }) {
       </section>
 
       <div className="flex min-h-0 flex-1 flex-col gap-2 wide:col-start-2 wide:row-span-2 wide:row-start-1 lg:gap-3">
-        <WeekToolbar view={view} meetings={meetings} />
+        <WeekToolbar plan={plan} view={view} now={now} />
         <div className="min-h-0 flex-1">
           <Week
             people={people}
@@ -152,6 +164,7 @@ function PlannerView({ plan, now }: { plan: Plan; now: number }) {
         now={now}
         onSave={savePerson}
       />
+      <SharedPlanDialog plan={plan} />
     </div>
   );
 }
