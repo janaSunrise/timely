@@ -24,9 +24,38 @@ export type Plan = {
   meetings: Meeting[];
 };
 
+/** What a plan is called until someone names it. */
+export const DEFAULT_TITLE = "Catch-up";
+
 const EXAMPLE_DAYS = 5;
 
-/** A filled-in plan for the first visit, so the week explains itself. */
+/** A blank plan with only the person using the app in it. */
+export function newPlan(): Plan {
+  return {
+    id: crypto.randomUUID(),
+    title: DEFAULT_TITLE,
+    duration: HOUR,
+    people: [{ ...localPlace(), id: crypto.randomUUID(), name: "You", free: [] }],
+    meetings: [],
+  };
+}
+
+/** The plan's name, or the default one if it was cleared. */
+export function planTitle({ title }: Pick<Plan, "title">) {
+  return title.trim() || DEFAULT_TITLE;
+}
+
+/** Whether a plan is still blank, so nothing is lost by replacing it. */
+export function isBlank(plan: Plan) {
+  const { people } = plan;
+  return (
+    planTitle(plan) === DEFAULT_TITLE &&
+    people.length === 1 &&
+    people[0].free.length === 0
+  );
+}
+
+/** A filled-in plan, for seeing how the week works before making one. */
 export function examplePlan(now: number): Plan {
   const home = localPlace();
 

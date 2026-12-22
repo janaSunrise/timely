@@ -44,7 +44,7 @@ export function WeekToolbar({ plan, view, now }: WeekToolbarProps) {
         {formatMonths(view.week, view.zone)}
       </h2>
       <div className="ml-auto flex items-center gap-1">
-        <PlannedMeetings meetings={plan.meetings} zone={view.zone} />
+        <PlannedMeetings meetings={plan.meetings} zone={view.zone} now={now} />
         <ShareDialog plan={plan} now={now} />
       </div>
     </div>

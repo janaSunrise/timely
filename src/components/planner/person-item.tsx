@@ -102,7 +102,7 @@ export function PersonItem({
           <DropdownMenuItem onClick={onMarkWorkdays}>
             Mark weekdays 9 to 5 as free
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={onClearWeek}>
+          <DropdownMenuItem disabled={!hasTimes} onClick={onClearWeek}>
             Clear this week
           </DropdownMenuItem>
           <DropdownMenuSeparator />

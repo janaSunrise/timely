@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Timely
 
-## Getting Started
+Find a time that works for everyone, wherever they are.
 
-First, run the development server:
+Mark when each person is free on their own clock. Where everyone overlaps turns
+gold, and you drag the meeting onto it.
+
+## What it does
+
+- Shows the week on any person's clock, with day and night shaded.
+- Suggests the first time that suits everyone and isn't already planned.
+- Shares a plan as a link. People mark their times and send a link back.
+- Writes invites in each person's local time and exports calendar files.
+
+There is no server or account. A plan is saved in the browser, and a shared link
+carries the whole plan after the `#`, which browsers don't send anywhere. Links
+are snapshots: change the plan and you need to share a new one.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`bun run build` makes the production build and `bun run lint` checks the code.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Theme
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Colors, shadows and easing live in `registry/timely.json`, a shadcn theme. Change
+them there and run `bun run theme`, which writes `src/app/globals.css`.
 
-## Learn More
+## Code
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/lib` holds the plan, time zone math, scheduling and sharing.
+- `src/components/planner` holds the interface.
+- `src/components/ui` holds shadcn components.

@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import type { Person, Plan } from "@/lib/plan";
+import { isBlank, planTitle, type Person, type Plan } from "@/lib/plan";
 import { addReply, openSharedPlan } from "@/lib/plan-actions";
 import { isShareHash, readShareHash, type SharedPlan } from "@/lib/share";
 
 import { DialogFrame } from "./dialog-frame";
-
-const UNDO_TIME = 10_000;
+import { toastUndo } from "./toast-undo";
 
 /** Opens when the page was reached by a shared link, and asks what to do. */
 export function SharedPlanDialog({ plan }: { plan: Plan }) {
@@ -39,7 +37,7 @@ export function SharedPlanDialog({ plan }: { plan: Plan }) {
       ) : shared.plan.id === plan.id ? (
         <Reply shared={shared} plan={plan} onDone={close} />
       ) : (
-        <Invitation shared={shared} me={plan.people[0]} onDone={close} />
+        <Invitation shared={shared} current={plan} onDone={close} />
       )}
     </Dialog>
   );
@@ -78,12 +76,21 @@ function Reply({ shared, plan, onDone }: ReplyProps) {
   );
 }
 
-type InvitationProps = { shared: SharedPlan; me: Person; onDone: () => void };
+type InvitationProps = {
+  shared: SharedPlan;
+  /** The plan this would replace. */
+  current: Plan;
+  onDone: () => void;
+};
 
 /** Someone else's plan. Whoever opens it says which person they are. */
-function Invitation({ shared, me, onDone }: InvitationProps) {
+function Invitation({ shared, current, onDone }: InvitationProps) {
   const { plan, people, sender } = shared;
-  const title = plan.title.trim() || "Untitled plan";
+  const [me] = current.people;
+  const title = planTitle(plan);
+  const warning = isBlank(current)
+    ? ""
+    : " This replaces the plan you have open, and keeps your planned meetings.";
 
   function handleOpen(person: Person) {
     onDone();
@@ -94,7 +101,7 @@ function Invitation({ shared, me, onDone }: InvitationProps) {
   return (
     <DialogFrame
       title={title}
-      description={`${sender.name} wants to find a time. Which one are you? This replaces the plan you have open, and keeps your planned meetings.`}
+      description={`${sender.name} wants to find a time. Which one are you?${warning}`}
     >
       <ul className="-mx-3 -my-1 grid max-h-[40dvh] gap-1 overflow-y-auto p-1">
         {people.map((person) => (
@@ -122,11 +129,4 @@ function Invitation({ shared, me, onDone }: InvitationProps) {
       </Button>
     </DialogFrame>
   );
-}
-
-function toastUndo(message: string, onUndo: () => void) {
-  toast(message, {
-    duration: UNDO_TIME,
-    action: { label: "Undo", onClick: onUndo },
-  });
 }

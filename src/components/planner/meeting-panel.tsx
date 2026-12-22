@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { Person, Plan } from "@/lib/plan";
 import { planMeeting, setDuration } from "@/lib/plan-actions";
-import { describeFit, findAbsent } from "@/lib/schedule";
+import { describeFit, findAbsent, findClash } from "@/lib/schedule";
 import { formatDate, formatHours, formatSpan } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
@@ -24,14 +24,16 @@ type MeetingPanelProps = {
  * height so the week doesn't resize while the card is dragged.
  */
 export function MeetingPanel({ plan, active, view, now }: MeetingPanelProps) {
-  const { people, duration } = plan;
+  const { people, duration, meetings } = plan;
   const { meeting, zone, firstOpenStart } = view;
-  const suitsEveryone = findAbsent(people, meeting).length === 0;
+  const suitsEveryone =
+    findAbsent(people, meeting).length === 0 && !findClash(meetings, meeting);
   const isOtherClock = active.zone !== zone;
   const canSuggest = !suitsEveryone && firstOpenStart !== undefined;
 
   function handlePlan() {
     planMeeting(plan, meeting);
+    view.resetStart();
     toast(`Planned for ${formatSpan(meeting, zone)}`);
   }
 
@@ -48,7 +50,7 @@ export function MeetingPanel({ plan, active, view, now }: MeetingPanelProps) {
         <p className="text-lg/snug font-medium tracking-tight whitespace-nowrap text-foreground tabular-nums wide:text-2xl/snug">
           {formatHours(meeting, zone)}
         </p>
-        <p className="line-clamp-2">{describeFit(people, meeting, now)}</p>
+        <p className="line-clamp-2">{describeFit(plan, meeting, now)}</p>
       </div>
       <div className="order-1 wide:order-none wide:col-span-2">
         <DurationStepper value={duration} onChange={setDuration} />

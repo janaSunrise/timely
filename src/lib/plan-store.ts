@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { examplePlan, type Plan } from "@/lib/plan";
+import { newPlan, type Plan } from "@/lib/plan";
 
 const STORAGE_KEY = "timely:plan:v1";
 const CLOCK_INTERVAL = 15_000;
@@ -24,7 +24,7 @@ export function updatePlan(change: (plan: Plan) => Plan) {
 }
 
 function readPlan(): Plan {
-  plan ??= loadPlan() ?? examplePlan(Date.now());
+  plan ??= loadPlan() ?? newPlan();
   return plan;
 }
 

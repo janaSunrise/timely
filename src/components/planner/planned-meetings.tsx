@@ -15,14 +15,15 @@ import { addMeeting, removeMeeting } from "@/lib/plan-actions";
 import { formatSpan } from "@/lib/time";
 
 import { DialogFrame } from "./dialog-frame";
-import { toastRemoved } from "./toast-removed";
+import { toastUndo } from "./toast-undo";
 
-type PlannedMeetingsProps = { meetings: Meeting[]; zone: string };
+type PlannedMeetingsProps = { meetings: Meeting[]; zone: string; now: number };
 
-/** A button counting the planned meetings, which opens the list of them. */
-export function PlannedMeetings({ meetings, zone }: PlannedMeetingsProps) {
+/** A button counting the meetings still to come, which opens the list of them. */
+export function PlannedMeetings({ meetings, zone, now }: PlannedMeetingsProps) {
   const [open, setOpen] = useState(false);
-  if (meetings.length === 0 && !open) return null;
+  const upcoming = meetings.filter(({ end }) => end > now);
+  if (upcoming.length === 0 && !open) return null;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -32,26 +33,26 @@ export function PlannedMeetings({ meetings, zone }: PlannedMeetingsProps) {
             variant="ghost"
             size="lg"
             className="tabular-nums"
-            aria-label={`Planned meetings: ${meetings.length}`}
+            aria-label={`Planned meetings: ${upcoming.length}`}
           />
         }
       >
         <CalendarCheckIcon data-icon="inline-start" />
         <span>
-          {meetings.length}
+          {upcoming.length}
           <span className="hidden sm:inline"> planned</span>
         </span>
       </DialogTrigger>
       <DialogFrame
         title="Planned meetings"
         description={
-          meetings.length > 0
+          upcoming.length > 0
             ? "Invites list the time in everyone’s own city."
             : "Nothing planned. Pick a time and press Plan meeting."
         }
       >
-        <ul className="-mx-2 grid max-h-[50dvh] gap-2 overflow-y-auto px-2">
-          {meetings.map((meeting) => (
+        <ul className="-mx-2 grid max-h-[50dvh] gap-2 scroll-fade overflow-y-auto px-2">
+          {upcoming.map((meeting) => (
             <MeetingItem key={meeting.id} meeting={meeting} zone={zone} />
           ))}
         </ul>
@@ -93,7 +94,7 @@ function MeetingItem({ meeting, zone }: { meeting: Meeting; zone: string }) {
 
 function removeMeetingWithUndo(meeting: Meeting) {
   removeMeeting(meeting.id);
-  toastRemoved(meeting.title, () => addMeeting(meeting));
+  toastUndo(`${meeting.title} removed`, () => addMeeting(meeting));
 }
 
 async function copyInvite(meeting: Meeting) {

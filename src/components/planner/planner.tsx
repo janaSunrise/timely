@@ -1,20 +1,34 @@
 "use client";
 
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, SquarePenIcon } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import type { Person, PersonDetails, Plan } from "@/lib/plan";
+import {
+  DEFAULT_TITLE,
+  isBlank,
+  type Person,
+  type PersonDetails,
+  type Plan,
+} from "@/lib/plan";
 import {
   addPerson,
+  openExample,
   removePerson,
   setTitle,
+  startNewPlan,
   updatePerson,
 } from "@/lib/plan-actions";
 import { useNow, usePlan } from "@/lib/plan-store";
-import { clipRanges, covers, rangeAt, subtractRange } from "@/lib/ranges";
+import {
+  clipRanges,
+  covers,
+  rangeAt,
+  subtractRange,
+  type Range,
+} from "@/lib/ranges";
 import { addWorkdays } from "@/lib/schedule";
 import { SLOT } from "@/lib/time";
 
@@ -24,7 +38,7 @@ import { PersonDialog } from "./person-dialog";
 import { PersonItem } from "./person-item";
 import { PlannerSkeleton } from "./planner-skeleton";
 import { SharedPlanDialog } from "./shared-plan-dialog";
-import { toastRemoved } from "./toast-removed";
+import { toastUndo } from "./toast-undo";
 import { usePlanView } from "./use-plan-view";
 import { Week } from "./week";
 import { WeekToolbar } from "./week-toolbar";
@@ -83,16 +97,27 @@ function PlannerView({ plan, now }: { plan: Plan; now: number }) {
         {/* One row on small screens. On large ones the name gets its own. */}
         <div className="flex shrink-0 flex-wrap items-center">
           <Image src="/logo.png" alt="" width={32} height={32} preload />
-          <p className="hidden h-9 flex-1 items-center pl-2 font-medium lg:flex">
+          <h1 className="h-9 flex-1 items-center pl-2 font-medium max-lg:sr-only lg:flex">
             Timely
-          </p>
+          </h1>
           <input
             aria-label="Plan name"
-            placeholder="Name this plan"
-            className="min-w-0 flex-1 rounded-lg px-2 py-1 text-2xl font-medium tracking-[-0.03em] outline-none placeholder:text-muted-foreground hover:bg-accent focus-visible:bg-accent lg:order-1 lg:-mx-3 lg:mt-3 lg:basis-[calc(100%+1.5rem)] lg:px-3 lg:text-3xl"
+            placeholder={DEFAULT_TITLE}
+            className="min-w-0 flex-1 rounded-lg px-2 py-1 text-2xl font-medium tracking-[-0.03em] text-ellipsis outline-none placeholder:text-muted-foreground hover:bg-accent focus-visible:bg-accent lg:order-1 lg:-mx-3 lg:mt-3 lg:basis-[calc(100%+1.5rem)] lg:px-3 lg:text-3xl"
             value={plan.title}
             onChange={(event) => setTitle(event.target.value)}
           />
+          {!isBlank(plan) && (
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              className="text-muted-foreground hover:text-foreground"
+              aria-label="New plan"
+              onClick={() => toastUndo("Started a new plan", startNewPlan())}
+            >
+              <SquarePenIcon />
+            </Button>
+          )}
           <ThemeToggle />
           <p className="order-2 hidden pt-1 text-sm text-muted-foreground lg:block">
             Drag down a day to mark when{" "}
@@ -101,8 +126,8 @@ function PlannerView({ plan, now }: { plan: Plan; now: number }) {
         </div>
 
         {/* People sit in a strip on small screens and a list beside the week. */}
-        <div className="-m-1 flex min-h-0 items-center gap-1 overflow-x-auto p-1 wide:flex-col wide:items-stretch wide:overflow-visible">
-          <ul className="flex shrink-0 gap-1 wide:shrink wide:-m-1 wide:min-h-0 wide:flex-col wide:overflow-y-auto wide:p-1">
+        <div className="-m-1 flex min-h-0 items-center gap-1 scroll-fade-x overflow-x-auto p-1 wide:flex-col wide:items-stretch wide:overflow-visible">
+          <ul className="flex shrink-0 gap-1 wide:shrink wide:-m-1 wide:min-h-0 wide:scroll-fade wide:flex-col wide:overflow-y-auto wide:p-1">
             {people.map((person, index) => (
               <PersonItem
                 key={person.id}
@@ -117,11 +142,7 @@ function PlannerView({ plan, now }: { plan: Plan; now: number }) {
                 onMarkWorkdays={() =>
                   updatePerson(person.id, { free: addWorkdays(person, view.week) })
                 }
-                onClearWeek={() =>
-                  updatePerson(person.id, {
-                    free: subtractRange(person.free, view.week),
-                  })
-                }
+                onClearWeek={() => clearWithUndo(person, view.week)}
                 onEdit={() => setDialog({ open: true, person })}
                 onRemove={
                   index === 0 ? undefined : () => removePersonWithUndo(person, index)
@@ -151,6 +172,11 @@ function PlannerView({ plan, now }: { plan: Plan; now: number }) {
             view={view}
             now={now}
             onPoint={handlePoint}
+            onShowExample={
+              isBlank(plan)
+                ? () => toastUndo("Opened the example", openExample(now))
+                : undefined
+            }
           />
         </div>
       </div>
@@ -171,5 +197,10 @@ function PlannerView({ plan, now }: { plan: Plan; now: number }) {
 
 function removePersonWithUndo(person: Person, index: number) {
   removePerson(person.id);
-  toastRemoved(person.name, () => addPerson(person, index));
+  toastUndo(`${person.name} removed`, () => addPerson(person, index));
+}
+
+function clearWithUndo({ id, free }: Person, week: Range) {
+  updatePerson(id, { free: subtractRange(free, week) });
+  toastUndo("Week cleared", () => updatePerson(id, { free }));
 }

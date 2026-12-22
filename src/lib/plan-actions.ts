@@ -1,4 +1,11 @@
-import type { Meeting, Person, Plan } from "@/lib/plan";
+import {
+  examplePlan,
+  newPlan,
+  planTitle,
+  type Meeting,
+  type Person,
+  type Plan,
+} from "@/lib/plan";
 import { updatePlan } from "@/lib/plan-store";
 import { addRange, type Range } from "@/lib/ranges";
 import type { SharedPlan } from "@/lib/share";
@@ -47,12 +54,12 @@ export function removePerson(id: string) {
 }
 
 /** Adds a meeting for everyone in the plan, keeping their time zones with it. */
-export function planMeeting({ title, people }: Plan, range: Range) {
+export function planMeeting(plan: Plan, range: Range) {
   addMeeting({
     ...range,
     id: crypto.randomUUID(),
-    title: title.trim() || "Meeting",
-    attendees: people.map(({ name, city, zone }) => ({ name, city, zone })),
+    title: planTitle(plan),
+    attendees: plan.people.map(({ name, city, zone }) => ({ name, city, zone })),
   });
 }
 
@@ -73,6 +80,20 @@ export function removeMeeting(id: string) {
 /** Saves the plan as it is, so its id is still the same when a reply comes. */
 export function keepPlan() {
   updatePlan((plan) => plan);
+}
+
+/** Starts over with a blank plan, as the same person. Returns an undo. */
+export function startNewPlan() {
+  return updateWithUndo(({ people: [me], meetings }) => ({
+    ...newPlan(),
+    people: [{ ...me, free: [] }],
+    meetings,
+  }));
+}
+
+/** Opens the example plan. Planned meetings stay. Returns an undo. */
+export function openExample(now: number) {
+  return updateWithUndo(({ meetings }) => ({ ...examplePlan(now), meetings }));
 }
 
 /** Switches to a shared plan as `me`. Planned meetings stay. Returns an undo. */

@@ -1,9 +1,10 @@
-import type { Person } from "@/lib/plan";
+import type { Meeting, Person, Plan } from "@/lib/plan";
 import {
   addRange,
   clipRanges,
   covers,
   intersectAll,
+  overlaps,
   type Range,
 } from "@/lib/ranges";
 import {
@@ -25,29 +26,33 @@ export function sharedTime(people: Person[]): Range[] {
   return intersectAll(people.map((person) => person.free));
 }
 
+/** What a meeting has to fit around. */
+type Request = Pick<Plan, "people" | "duration" | "meetings">;
+
 /** Whether a whole meeting fits in shared time on `day`, from now on. */
 export function hasMeetingTime(
   shared: Range[],
+  request: Request,
   day: Range,
-  duration: number,
   now: number,
 ): boolean {
-  return upcomingSlots(day, duration, now).some((slot) => covers(shared, slot));
+  return openSlots(request, day, now).some((slot) => covers(shared, slot));
 }
 
 /**
  * The first start that suits the most people. If it suits nobody, that's noon,
- * or the next slot once noon has gone.
+ * or the first slot left if noon has gone or is taken.
  */
 export function suggestStart(
-  people: Person[],
+  request: Request,
   day: Range,
-  duration: number,
   now: number,
 ): number {
-  const slots = upcomingSlots(day, duration, now);
+  const { people } = request;
+  const slots = openSlots(request, day, now);
   const noon = day.start + 12 * HOUR;
-  const fallback = noon < now && slots.length > 0 ? slots[0].start : noon;
+  const isNoonOpen = slots.some(({ start }) => start === noon);
+  const fallback = isNoonOpen ? noon : (slots[0]?.start ?? noon);
 
   let best = { start: fallback, freeCount: 0 };
   for (const slot of slots) {
@@ -62,9 +67,20 @@ export function findAbsent(people: Person[], meeting: Range): Person[] {
   return people.filter((person) => !covers(person.free, meeting));
 }
 
+/** The planned meeting that `meeting` would overlap, if there is one. */
+export function findClash(meetings: Meeting[], meeting: Range) {
+  return meetings.find((planned) => overlaps(planned, meeting));
+}
+
 /** One sentence on who a meeting suits. */
-export function describeFit(people: Person[], meeting: Range, now: number) {
+export function describeFit(
+  { people, meetings }: Request,
+  meeting: Range,
+  now: number,
+) {
   if (meeting.start < now) return "This time has passed.";
+  const clash = findClash(meetings, meeting);
+  if (clash) return `Clashes with ${clash.title}, already planned.`;
   if (people.length === 1) return "Add someone to compare times.";
 
   const absent = findAbsent(people, meeting);
@@ -102,10 +118,16 @@ export function lastWeekAgain(person: Person, week: Range): Range[] {
   }));
 }
 
-function upcomingSlots(day: Range, duration: number, now: number): Range[] {
+/** Every start left on `day` that isn't over a meeting already planned. */
+function openSlots(
+  { duration, meetings }: Request,
+  day: Range,
+  now: number,
+): Range[] {
   const slots: Range[] = [];
   for (let start = day.start; start + duration <= day.end; start += SLOT) {
-    if (start >= now) slots.push({ start, end: start + duration });
+    const slot = { start, end: start + duration };
+    if (start >= now && !findClash(meetings, slot)) slots.push(slot);
   }
   return slots;
 }

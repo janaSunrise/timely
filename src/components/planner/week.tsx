@@ -17,7 +17,7 @@ import { DayColumn } from "./day-column";
 import { EmptyWeek } from "./empty-week";
 import { topOf } from "./geometry";
 import { MeetingCard } from "./meeting-card";
-import { toastRemoved } from "./toast-removed";
+import { toastUndo } from "./toast-undo";
 import type { PlanView } from "./use-plan-view";
 
 type WeekProps = {
@@ -27,6 +27,8 @@ type WeekProps = {
   view: PlanView;
   now: number;
   onPoint: (instant: number | null, isMarking: boolean) => void;
+  /** Offered while the whole plan is blank. */
+  onShowExample?: () => void;
 };
 
 export function Week({
@@ -36,19 +38,27 @@ export function Week({
   view,
   now,
   onPoint,
+  onShowExample,
 }: WeekProps) {
   const { days, day: meetingDay, meeting, week, zone } = view;
   const isEmpty = clipRanges(active.free, week).length === 0;
   const lastWeek = isEmpty ? lastWeekAgain(active, week) : [];
 
   function offerBack(block: Range) {
-    toastRemoved(formatHours(block, active.zone), () =>
+    toastUndo(`${formatHours(block, active.zone)} removed`, () =>
       addFreeTime(active.id, block),
     );
   }
 
   function repeatLastWeek() {
     updatePerson(active.id, { free: lastWeek.reduce(addRange, active.free) });
+  }
+
+  function findFillAction() {
+    if (lastWeek.length > 0) {
+      return { label: "Repeat last week", onClick: repeatLastWeek };
+    }
+    return onShowExample && { label: "Show an example", onClick: onShowExample };
   }
 
   return (
@@ -86,11 +96,7 @@ export function Week({
             />
           ))}
         </div>
-        {isEmpty && (
-          <EmptyWeek
-            onRepeat={lastWeek.length > 0 ? repeatLastWeek : undefined}
-          />
-        )}
+        {isEmpty && <EmptyWeek action={findFillAction()} />}
         <MeetingCard view={view} zone={active.zone} />
       </div>
     </div>

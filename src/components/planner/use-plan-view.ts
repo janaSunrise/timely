@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import type { Person, Plan } from "@/lib/plan";
+import type { Plan } from "@/lib/plan";
 import { contains, type Range } from "@/lib/ranges";
 import { hasMeetingTime, sharedTime, suggestStart } from "@/lib/schedule";
 import { addDays, civilDateOf, daysBetween, dayRange } from "@/lib/time";
@@ -13,13 +13,14 @@ const SEARCH_DAYS = 14;
 export type PlanView = ReturnType<typeof usePlanView>;
 
 /** Which week is showing and where the meeting sits. Days count from today. */
-export function usePlanView({ people, duration }: Plan, now: number) {
+export function usePlanView(plan: Plan, now: number) {
   const [dayOffset, setDayOffset] = useState(
-    () => findOpenDay(people, duration, now) ?? 0,
+    () => findOpenDay(plan, now) ?? 0,
   );
   const [chosenStart, setChosenStart] = useState<number | null>(null);
 
-  const { zone } = people[0];
+  const { duration } = plan;
+  const { zone } = plan.people[0];
   const column = dayOffset % DAYS_PER_WEEK;
   const firstOffset = dayOffset - column;
   // Left to itself, the compiler rebuilds these each time the meeting moves,
@@ -33,8 +34,8 @@ export function usePlanView({ people, duration }: Plan, now: number) {
   const start =
     chosenStart !== null && contains(day, chosenStart)
       ? Math.min(chosenStart, day.end - duration)
-      : suggestStart(people, day, duration, now);
-  const openDay = findOpenDay(people, duration, now);
+      : suggestStart(plan, day, now);
+  const openDay = findOpenDay(plan, now);
 
   /** Moves the meeting, turning to another day if that's where it lands. */
   function moveTo(instant: number) {
@@ -60,6 +61,11 @@ export function usePlanView({ people, duration }: Plan, now: number) {
     shiftDays(-firstOffset);
   }
 
+  /** Lets go of the chosen time, so the best one left on this day is shown. */
+  function resetStart() {
+    setChosenStart(null);
+  }
+
   return {
     zone,
     /** The seven days showing. */
@@ -74,11 +80,12 @@ export function usePlanView({ people, duration }: Plan, now: number) {
     nudge,
     shiftDays,
     showThisWeek,
+    resetStart,
     /** The first start that suits everyone, on any day. */
     firstOpenStart:
       openDay === undefined
         ? undefined
-        : suggestStart(people, dayAt(openDay, zone, now), duration, now),
+        : suggestStart(plan, dayAt(openDay, zone, now), now),
   };
 }
 
@@ -93,10 +100,10 @@ function daysFrom(offset: number, zone: string, now: number): Range[] {
 }
 
 /** The first day from today with a time that suits everyone. */
-function findOpenDay(people: Person[], duration: number, now: number) {
-  const { zone } = people[0];
-  const shared = sharedTime(people);
+function findOpenDay(plan: Plan, now: number) {
+  const { zone } = plan.people[0];
+  const shared = sharedTime(plan.people);
   return Array.from({ length: SEARCH_DAYS }, (_, offset) => offset).find(
-    (offset) => hasMeetingTime(shared, dayAt(offset, zone, now), duration, now),
+    (offset) => hasMeetingTime(shared, plan, dayAt(offset, zone, now), now),
   );
 }
