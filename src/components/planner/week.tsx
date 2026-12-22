@@ -45,10 +45,10 @@ export function Week({
 
   return (
     <div className="grid h-full grid-cols-[2.75rem_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-x-2 gap-y-2 text-xs sm:grid-cols-[3.5rem_minmax(0,1fr)]">
-      <p className="self-end truncate text-right text-muted-foreground">
+      <p className="self-baseline-last truncate text-right text-muted-foreground">
         {active.city}
       </p>
-      <div className="grid grid-cols-7 items-end sm:text-sm">
+      <div className="grid grid-cols-7 self-baseline-last sm:text-sm">
         {days.map((day) => (
           <DayHeading
             key={day.start}
