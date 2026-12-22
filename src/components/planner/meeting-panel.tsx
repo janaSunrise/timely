@@ -40,7 +40,7 @@ export function MeetingPanel({ plan, active, view, now }: MeetingPanelProps) {
       aria-label="Chosen time"
       className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl wide:max-lg:gap-2 bg-card p-3 wide:grid-cols-2 wide:self-end lg:gap-y-4 lg:p-4"
     >
-      <div className="min-h-21 pl-1 text-sm text-muted-foreground wide:col-span-2 wide:min-h-0">
+      <div className="min-h-21 text-sm text-muted-foreground wide:col-span-2 wide:min-h-0">
         <p className="wide:max-lg:hidden">
           {formatDate(meeting.start, zone)}
           {isOtherClock && `, in ${people[0].city}`}
