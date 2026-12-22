@@ -57,7 +57,7 @@ export function PersonItem({
         type="button"
         aria-pressed={isActive}
         onClick={onSelect}
-        className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-lg py-2 pl-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring wide:grid-cols-[auto_minmax(0,1fr)_auto]"
+        className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-lg py-2 pr-2 pl-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring wide:grid-cols-[auto_minmax(0,1fr)_auto]"
       >
         <InkDrop color={color} isFilled={isFree} />
         <span className="max-w-32 truncate font-medium wide:max-w-none">
