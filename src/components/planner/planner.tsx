@@ -120,10 +120,10 @@ function PlannerView({ plan, now }: { plan: Plan; now: number }) {
           <Button
             variant="ghost"
             size="lg"
-            className="shrink-0 px-3 text-muted-foreground wide:self-start"
+            className="shrink-0 gap-3 border-0 px-3 text-muted-foreground wide:self-start"
             onClick={() => setDialog({ open: true, person: null })}
           >
-            <PlusIcon data-icon="inline-start" />
+            <PlusIcon />
             Add a person
           </Button>
         </div>
