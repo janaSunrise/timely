@@ -139,7 +139,14 @@ export function formatHours({ start, end }: Range, zone: string) {
 
 /** The month a span falls in, or both months when it crosses into the next. */
 export function formatMonths({ start, end }: Range, zone: string) {
-  return formatter(zone, { month: "long", year: "numeric" }).formatRange(start, end - 1);
+  const last = end - 1;
+  const isOneMonth =
+    civilDateOf(start, zone).month === civilDateOf(last, zone).month;
+  // Two full names are too long for the space, so a pair is shortened.
+  return formatter(zone, {
+    month: isOneMonth ? "long" : "short",
+    year: "numeric",
+  }).formatRange(start, last);
 }
 
 export function formatOffset(instant: number, zone: string) {
